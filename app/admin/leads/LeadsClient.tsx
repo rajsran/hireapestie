@@ -185,11 +185,11 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
               <span className="text-[10px] font-semibold uppercase tracking-wide text-orange-500">{lead.service}</span>
             </div>
           )}
-          {(lead.bedrooms || lead.turfSize) && (
+          {(lead.bedrooms || lead.propertySize) && (
             <div className="flex items-center gap-1 text-gray-500">
               <Ruler className="w-3 h-3 text-gray-400" />
               <span className="text-xs font-medium">
-                {lead.bedrooms ? `${lead.bedrooms} bed` : lead.turfSize}
+                {lead.bedrooms ? `${lead.bedrooms} bed` : lead.propertySize}
               </span>
             </div>
           )}
@@ -241,7 +241,7 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
           {!showEdit && (
             <div className="bg-gray-50 rounded-xl px-3 py-2.5 grid grid-cols-2 gap-x-6 gap-y-2">
               {lead.service       && <Detail label="Service"    value={lead.service} />}
-              {lead.turfSize      && <Detail label="Area"       value={lead.turfSize} />}
+              {lead.propertySize      && <Detail label="Area"       value={lead.propertySize} />}
               {lead.suburb        && <Detail label="Suburb"     value={[lead.suburb, lead.postcode].filter(Boolean).join(", ")} />}
               {lead.serviceDetail && <Detail label="Treatment"  value={lead.serviceDetail} />}
               {lead.levels        && <Detail label="Levels"     value={lead.levels} />}

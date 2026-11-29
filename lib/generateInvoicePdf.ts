@@ -104,7 +104,7 @@ export interface InvoiceData {
   customerPostcode?: string;
   service?: string;
   // Quote details
-  turfSize?: string;
+  propertySize?: string;
   serviceDetail?: string;
   amount: number;
   dueDate?: string;
@@ -125,7 +125,7 @@ function InvoicePdfDocument({ invoice }: { invoice: InvoiceData }) {
   ];
 
   const jobDetails: { label: string; value: string }[] = [];
-  if (invoice.turfSize)     jobDetails.push({ label: "Area",       value: invoice.turfSize });
+  if (invoice.propertySize)     jobDetails.push({ label: "Area",       value: invoice.propertySize });
   if (invoice.serviceDetail) jobDetails.push({ label: "Treatment", value: invoice.serviceDetail });
 
   return (

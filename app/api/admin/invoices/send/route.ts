@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     let quoteRow: Record<string, unknown> = {};
     if (row.quote_id) {
       const qRows = await sql`
-        SELECT service, turf_size, service_detail
+        SELECT service, property_size, service_detail
         FROM quotes WHERE id = ${row.quote_id as string} LIMIT 1
       `;
       if (qRows.length) quoteRow = qRows[0] as Record<string, unknown>;
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       customerSuburb:   row.customer_suburb   as string | undefined,
       customerPostcode: row.customer_postcode as string | undefined,
       service:       (quoteRow.service ?? row.service ?? row.quote_service) as string | undefined,
-      turfSize:      quoteRow.turf_size      as string | undefined,
+      propertySize:      quoteRow.property_size      as string | undefined,
       serviceDetail: quoteRow.service_detail as string | undefined,
       amount:    Number(row.amount),
       dueDate:   row.due_date  as string | undefined,

@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { logoAttachment, emailHeader } from "./emailLogo";
-import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate } from "./pricing";
+import { QuoteLead, calcEstimate, isPestService, calcPestEstimate } from "./pricing";
 
 function getClient() {
   return new Resend(process.env.RESEND_API_KEY!);
@@ -8,15 +8,8 @@ function getClient() {
 
 function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: number; note?: string } | null, leadId?: string): string {
   const firstName = lead.name?.split(" ")[0] ?? "there";
-  const isLandscaping = lead.service === "Landscaping";
-  const isTurf = isTurfService(lead.service);
 
-  const estimateHtml = isLandscaping
-    ? `<div style="background:#F3F9E6;border:1px solid #DCEEB5;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
-        <p style="font-weight:bold;color:#44700F;margin:0 0 6px;">Free On-Site Consultation</p>
-        <p style="color:#44700F;font-size:12px;margin:0;">We'll visit, discuss your vision, and provide a fixed quote — no obligation.</p>
-      </div>`
-    : lead.estimatedTotal != null
+  const estimateHtml = lead.estimatedTotal != null
       ? `<div style="background:#232B5C;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
           <p style="color:#9ca3af;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Estimated Total</p>
           <p style="color:#ffffff;font-size:32px;font-weight:bold;margin:0 0 4px;">$${lead.estimatedTotal.toLocaleString()}</p>
@@ -33,22 +26,16 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
           <p style="color:#6b7280;font-size:12px;margin:0;">We'll come to you and provide a fixed accurate quote — no obligation.</p>
         </div>`;
 
-  const jobRows = isLandscaping
-    ? [["Service", lead.service]]
-    : isTurf
-      ? lead.areaM2
-        ? [
-            ["Service",  lead.service],
-            ["Area",     `${lead.areaM2} m²`],
-            ...(lead.billingPeriod ? [["Billing", lead.billingPeriod]] : []),
-            ...(lead.quoteLineItems && lead.quoteLineItems.length > 1
-              ? lead.quoteLineItems.slice(1).map(li => [`+ ${li.description}`, li.price])
-              : []),
-          ]
-        : lead.service === "Bird Proofing Mesh"
-          ? [["Service", lead.service], ["Panels", lead.panels]]
-          : [["Service", lead.service], ["Area", lead.turfSize], ["Treatment", lead.serviceDetail]]
-      : [["Service", lead.type || lead.service], ["Size", lead.size], ["Timeline", lead.timeline]];
+  const jobRows: (string | undefined)[][] = [
+    ["Service", lead.service],
+    ["Property", lead.type],
+    ["Bedrooms", lead.bedrooms],
+    ["Treatment", lead.serviceDetail],
+    ["Area", lead.areaM2 ? `${lead.areaM2} m²` : lead.propertySize],
+    ...(lead.quoteLineItems && lead.quoteLineItems.length > 1
+      ? lead.quoteLineItems.slice(1).map(li => [`+ ${li.description}`, li.price])
+      : []),
+  ];
 
   return `
   <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
@@ -57,10 +44,7 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
     <div style="background:#ffffff;padding:32px;border:1px solid #DCEEB5;border-top:none;">
       <p style="font-size:16px;margin:0 0 16px;">Hi ${firstName},</p>
       <p style="color:#374151;line-height:1.6;margin:0 0 20px;">
-        ${isLandscaping
-          ? "Thanks for your landscaping enquiry! We've received your details and will be in touch shortly to arrange a free on-site consultation."
-          : "Thanks for getting in touch with Hire a Pestie! Here's your quote summary based on the details you provided. We've also attached a <strong>PDF copy</strong> to this email for your records."
-        }
+        Thanks for getting in touch with Hire a Pestie! Here's your quote summary based on the details you provided. We've also attached a <strong>PDF copy</strong> to this email for your records.
       </p>
 
       <h2 style="font-size:13px;color:#232B5C;letter-spacing:1px;text-transform:uppercase;margin:0 0 12px;">Job Details</h2>
@@ -119,54 +103,26 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
 
 function buildBusinessHtml(lead: QuoteLead, estimate: { low: number; high: number; note?: string } | null): string {
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
-  const isLandscaping = lead.service === "Landscaping";
-  const isTurf = isTurfService(lead.service);
 
   const estimateStr = estimate
     ? `$${estimate.low.toLocaleString()} – $${estimate.high.toLocaleString()}${estimate.note ? ` (${estimate.note})` : ""}`
     : "Needs on-site";
 
-  const rows = isLandscaping
-    ? [
-        ["Name",    lead.name],
-        ["Email",   lead.email],
-        ["Phone",   lead.phone],
-        ["Service", lead.service],
-      ]
-    : isTurf
-      ? lead.service === "Bird Proofing Mesh"
-        ? [
-            ["Name",     lead.name],
-            ["Email",    lead.email],
-            ["Phone",    lead.phone],
-            ["Service",  lead.service],
-            ["Panels",   lead.panels],
-            ["Estimate", estimateStr],
-          ]
-        : [
-            ["Name",      lead.name],
-            ["Email",     lead.email],
-            ["Phone",     lead.phone],
-            ["Service",   lead.service],
-            ["Levels",    lead.levels],
-            ["Roof Type", lead.roofType],
-            ["Bedrooms",  lead.bedrooms],
-            ["Estimate",  estimateStr],
-          ]
-      : [
-          ["Name",     lead.name],
-          ["Email",    lead.email],
-          ["Phone",    lead.phone],
-          ["Service",  lead.type || lead.service],
-          ["Size",     lead.size],
-          ["Timeline", lead.timeline],
-          ["Estimate", estimateStr],
-        ];
+  const rows = [
+    ["Name",     lead.name],
+    ["Email",    lead.email],
+    ["Phone",    lead.phone],
+    ["Service",  lead.service],
+    ["Property", lead.type],
+    ["Bedrooms", lead.bedrooms],
+    ["Suburb",   [lead.suburb, lead.postcode].filter(Boolean).join(" ")],
+    ["Estimate", estimateStr],
+  ];
 
   return `
   <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
     <div style="background:#1E2328;padding:20px 28px;border-radius:10px 10px 0 0;">
-      <h2 style="color:#ffffff;margin:0;font-size:18px;">New ${isLandscaping ? "Landscaping Enquiry" : "Quote Lead"}</h2>
+      <h2 style="color:#ffffff;margin:0;font-size:18px;">New Quote Lead</h2>
       <p style="color:#6b7280;margin:4px 0 0;font-size:12px;">${timestamp}</p>
     </div>
     <div style="background:#ffffff;padding:28px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;">
@@ -178,7 +134,7 @@ function buildBusinessHtml(lead: QuoteLead, estimate: { low: number; high: numbe
           </tr>
         `).join("")}
       </table>
-      ${!isLandscaping ? `<p style="margin:20px 0 0;font-size:12px;color:#9ca3af;">PDF quote attached — same one sent to the customer.</p>` : ""}
+      <p style="margin:20px 0 0;font-size:12px;color:#9ca3af;">PDF quote attached — same one sent to the customer.</p>
     </div>
   </div>`;
 }
@@ -393,7 +349,7 @@ export async function sendQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, leadId?
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
   const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
-  const estimate = isTurfService(lead.service) ? calcTurfEstimate(lead) : calcEstimate(lead);
+  const estimate = isPestService(lead.service) ? calcPestEstimate(lead) : calcEstimate(lead);
   const attachment = {
     filename: `HireAPestie-Quote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
     content: pdfBuffer,

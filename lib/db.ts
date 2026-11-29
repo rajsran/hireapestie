@@ -126,7 +126,7 @@ async function _runMigrations(): Promise<void> {
   // All ALTER TABLE migrations in parallel — safe since they're idempotent
   await Promise.all([
     sql`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS service TEXT`,
-    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS turf_size TEXT`,
+    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS property_size TEXT`,
     sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS service_detail TEXT`,
     sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS photo_url TEXT`,
     sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS photo_urls TEXT`,

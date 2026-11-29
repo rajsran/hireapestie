@@ -2,7 +2,7 @@ import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from "@
 import React from "react";
 import path from "path";
 import fs from "fs";
-import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate, isPestService, calcPestEstimate } from "./pricing";
+import { QuoteLead, calcEstimate, isPestService, calcPestEstimate } from "./pricing";
 
 // ── Update this with the real ABN ──────────────────────────────────────────────
 const COMPANY_ABN = "27 700 387 079";
@@ -293,12 +293,12 @@ function QuotePdfDocument({ lead, estimate, finalAmount, booking }: {
     ? new Date(booking.bookingDate + "T00:00:00").toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
     : null;
   const bookingTimeStr = booking?.bookingTime || null;
-  const quoteNum = `GCF-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+  const quoteNum = `HAP-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
 
   const hasLineItems = lead.quoteLineItems && lead.quoteLineItems.length > 0;
   const jobDetails = [
     { label: "Service",      value: lead.service  ?? "—" },
-    ...(lead.areaM2        ? [{ label: "Area",        value: `${lead.areaM2} m²` }] : lead.turfSize ? [{ label: "Area", value: lead.turfSize }] : []),
+    ...(lead.areaM2        ? [{ label: "Area",        value: `${lead.areaM2} m²` }] : lead.propertySize ? [{ label: "Area", value: lead.propertySize }] : []),
     ...(lead.billingPeriod ? [{ label: "Billing",     value: lead.billingPeriod }]   : []),
     ...(lead.serviceDetail ? [{ label: "Treatment",   value: lead.serviceDetail }]   : []),
     { label: "Suburb",       value: lead.suburb   ?? "—" },
@@ -492,11 +492,9 @@ export async function generateQuotePdf(
   finalAmount?: number,
   booking?: { bookingDate?: string; bookingTime?: string },
 ): Promise<Buffer> {
-  const estimate = isTurfService(lead.service)
-    ? calcTurfEstimate(lead)
-    : isPestService(lead.service)
-      ? calcPestEstimate(lead)
-      : calcEstimate(lead);
+  const estimate = isPestService(lead.service)
+    ? calcPestEstimate(lead)
+    : calcEstimate(lead);
   const doc = QuotePdfDocument({ lead, estimate, finalAmount, booking });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const buffer = await renderToBuffer(doc as any);

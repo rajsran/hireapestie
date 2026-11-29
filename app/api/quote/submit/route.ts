@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { QuoteLead, isTurfService, calcTurfEstimate, isPestService, calcPestEstimate } from "@/lib/pricing";
+import { QuoteLead, isPestService, calcPestEstimate } from "@/lib/pricing";
 import { generateQuotePdf } from "@/lib/generateQuotePdf";
 import { sendQuoteEmail } from "@/lib/sendQuoteEmail";
 import { savePdf } from "@/lib/leads";
@@ -69,14 +69,14 @@ async function upsertCustomerAndQuote(
 
     await sql`
       INSERT INTO quotes (
-        id, customer_id, service, turf_size, service_detail,
+        id, customer_id, service, property_size, service_detail,
         levels, roof_type, bedrooms, panels,
         type, size, timeline, estimate_low, estimate_high,
         pdf_url, short_id, photo_url, photo_urls, notes,
         contact_name, contact_email, contact_phone, contact_suburb, contact_postcode, created_at
       ) VALUES (
         ${quoteId}, ${customerId}, ${lead.service ?? null},
-        ${lead.turfSize ?? null}, ${lead.serviceDetail ?? null},
+        ${lead.propertySize ?? null}, ${lead.serviceDetail ?? null},
         ${lead.levels ?? null}, ${lead.roofType ?? null}, ${lead.bedrooms ?? null},
         ${lead.panels ?? null}, ${lead.type ?? null}, ${lead.size ?? null},
         ${lead.timeline ?? null},
@@ -102,13 +102,11 @@ export async function POST(req: NextRequest) {
     }
 
     // Calculate estimate synchronously — no async needed
-    const estimate = isTurfService(lead.service)
-      ? calcTurfEstimate(lead)
-      : isPestService(lead.service)
-        ? calcPestEstimate(lead)
-        : lead.estimatedTotal
-          ? { low: lead.estimatedTotal, high: lead.estimatedTotal }
-          : null;
+    const estimate = isPestService(lead.service)
+      ? calcPestEstimate(lead)
+      : lead.estimatedTotal
+        ? { low: lead.estimatedTotal, high: lead.estimatedTotal }
+        : null;
 
     const leadId = `lead-${Date.now()}`;
     const shortId = Math.random().toString(36).slice(2, 8);

@@ -20,7 +20,7 @@ export async function sendInvoiceEmail(invoice: InvoiceData, pdfBuffer: Buffer):
 
   const jobRows = [
     ["Service",   invoice.service],
-    ["Area", invoice.turfSize],
+    ["Area", invoice.propertySize],
     ["Treatment", invoice.serviceDetail],
   ].filter(([, v]) => v);
 

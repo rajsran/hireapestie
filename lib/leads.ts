@@ -8,7 +8,7 @@ export interface Lead {
   email?: string;
   phone?: string;
   service?: string;
-  turfSize?: string;
+  propertySize?: string;
   serviceDetail?: string;
   levels?: string;
   roofType?: string;
@@ -44,7 +44,7 @@ function rowToLead(r: Record<string, unknown>): Lead {
     email: (r.contact_email ?? r.email) as string | undefined,
     phone: (r.contact_phone ?? r.phone) as string | undefined,
     service: r.service as string | undefined,
-    turfSize: r.turf_size as string | undefined,
+    propertySize: r.property_size as string | undefined,
     serviceDetail: r.service_detail as string | undefined,
     levels: r.levels as string | undefined,
     roofType: r.roof_type as string | undefined,
@@ -121,7 +121,7 @@ export async function saveLead(lead: Lead): Promise<void> {
   await sql`
     UPDATE quotes SET
       service        = COALESCE(${lead.service ?? null}, service),
-      turf_size      = COALESCE(${lead.turfSize ?? null}, turf_size),
+      property_size      = COALESCE(${lead.propertySize ?? null}, property_size),
       service_detail = COALESCE(${lead.serviceDetail ?? null}, service_detail),
       levels         = COALESCE(${lead.levels ?? null}, levels),
       roof_type      = COALESCE(${lead.roofType ?? null}, roof_type),
