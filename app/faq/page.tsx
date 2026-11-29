@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FAQClient from "./FAQClient";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
 const DESC =
   "Answers to common questions about pest control with Hire a Pestie — areas covered, pests we treat, safety, inspections, pre-construction termite protection, quotes and booking.";
@@ -24,5 +25,10 @@ export const metadata: Metadata = {
 };
 
 export default function FAQPage() {
-  return <FAQClient />;
+  return (
+    <>
+      <BreadcrumbJsonLd trail={[{ name: "FAQ", path: "/faq" }]} />
+      <FAQClient />
+    </>
+  );
 }

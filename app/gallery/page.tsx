@@ -1,36 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+
+const TITLE = "Gallery | Pest Control Jobs & Results Across Melbourne";
+const DESC =
+  "Photos from real pest control, termite treatment and inspection jobs completed by Hire a Pestie across Melbourne and Victoria.";
 
 export const metadata: Metadata = {
-  title: "Gallery | Turf Cleaning Before & After Photos Melbourne",
-  description:
-    "See real before and after photos of turf cleaning jobs completed by Turf Clean Pros across Melbourne. Residential and commercial turf cleaning results.",
+  title: TITLE,
+  description: DESC,
   keywords: [
-    "turf cleaning before after photos Melbourne",
-    "synthetic turf cleaning results Melbourne",
-    "artificial grass cleaning gallery",
-    "turf cleaning photos Melbourne",
-    "turf clean pros gallery",
+    "pest control gallery Melbourne",
+    "termite treatment photos Melbourne",
+    "pest control before after Melbourne",
+    "hire a pestie gallery",
   ],
   openGraph: {
-    title: "Turf Cleaning Gallery | Before & After Photos Melbourne",
-    description:
-      "Real before and after turf cleaning photos from jobs across all Melbourne suburbs.",
-    url: "https://www.turfcleanpros.com.au/gallery",
+    title: TITLE,
+    description: DESC,
+    url: "https://hireapestie.com.au/gallery",
   },
-  alternates: { canonical: "https://www.turfcleanpros.com.au/gallery" },
+  alternates: { canonical: "https://hireapestie.com.au/gallery" },
 };
 
 export default function GalleryPage() {
   return (
     <>
+      <BreadcrumbJsonLd trail={[{ name: "Gallery", path: "/gallery" }]} />
+
       {/* Header */}
       <section className="pt-32 pb-16 bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-6">
           <p className="text-violet-600 text-sm font-semibold tracking-widest uppercase mb-3">Our Work</p>
           <h1 className="font-display font-black text-5xl md:text-6xl text-ink-900 mb-4">Gallery</h1>
           <p className="text-ink-500 text-lg max-w-2xl">
-            A selection of completed projects from across Melbourne&apos;s western suburbs. Real work, real results.
+            A selection of completed pest control and inspection jobs from across Melbourne and Victoria. Real work, real results.
           </p>
         </div>
       </section>

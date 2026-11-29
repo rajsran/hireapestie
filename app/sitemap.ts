@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { posts } from "@/lib/blog";
+import { SUBURBS } from "@/lib/suburbs";
 
 const BASE = "https://hireapestie.com.au";
 
@@ -53,6 +54,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    ...SUBURBS.map((s) => ({
+      url: `${BASE}/pest-control/${s.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
     ...posts.map((p) => ({
       url: `${BASE}/blog/${p.slug}`,
       lastModified: new Date(p.date),

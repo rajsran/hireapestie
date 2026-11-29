@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AboutClient from "./AboutClient";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
 const DESC =
   "Hire a Pestie is your pest inspection & control partner — eco-friendly, residential, commercial and pre-construction pest control across Melbourne, Geelong, Bendigo and Ballarat.";
@@ -23,5 +24,10 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  return <AboutClient />;
+  return (
+    <>
+      <BreadcrumbJsonLd trail={[{ name: "About", path: "/about" }]} />
+      <AboutClient />
+    </>
+  );
 }

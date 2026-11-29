@@ -3,6 +3,7 @@ import Link from "next/link";
 import BlogCover from "@/components/BlogCover";
 import { ArrowRight } from "lucide-react";
 import { posts, formatDate } from "@/lib/blog";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
 const DESC =
   "Pest control tips, advice and news from Hire a Pestie — inspections, pre-construction termite protection, pest-proofing your home and keeping your business pest-free.";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <>
+      <BreadcrumbJsonLd trail={[{ name: "Blog", path: "/blog" }]} />
       <section className="pt-28 pb-10 bg-dots border-b-4 border-ink-900">
         <div className="max-w-7xl mx-auto px-6">
           <p className="text-violet-700 text-xs font-bold tracking-widest uppercase mb-3">Blog</p>

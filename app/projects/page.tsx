@@ -1,29 +1,33 @@
 import type { Metadata } from "next";
 import ProjectsClient from './ProjectsClient';
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+
+const TITLE = "Projects | Real Pest Control Jobs Across Melbourne & Victoria";
+const DESC =
+  "Browse real pest control, termite treatment and inspection jobs completed by Hire a Pestie across Melbourne, Geelong, Bendigo and Ballarat.";
 
 export const metadata: Metadata = {
-  title: "Projects | Real Turf Cleaning Jobs Across Melbourne",
-  description:
-    "Browse real turf cleaning and bird proofing jobs completed by Turf Clean Pros across Melbourne suburbs. See the quality of our work before you book.",
+  title: TITLE,
+  description: DESC,
   keywords: [
-    "turf cleaning projects Melbourne",
-    "synthetic turf cleaning before after Melbourne",
-    "turf cleaning results Melbourne",
-    "residential turf cleaning jobs Melbourne",
-    "commercial turf cleaning portfolio",
+    "pest control projects Melbourne",
+    "termite treatment Melbourne",
+    "pest inspection case studies",
+    "residential pest control jobs Melbourne",
+    "commercial pest control portfolio",
   ],
   openGraph: {
-    title: "Our Projects | Real Turf Cleaning Jobs Melbourne",
-    description:
-      "Real turf cleaning jobs completed across Melbourne. See our work before you book — residential and commercial.",
-    url: "https://www.turfcleanpros.com.au/projects",
+    title: TITLE,
+    description: DESC,
+    url: "https://hireapestie.com.au/projects",
   },
-  alternates: { canonical: "https://www.turfcleanpros.com.au/projects" },
+  alternates: { canonical: "https://hireapestie.com.au/projects" },
 };
 
 export default function ProjectsPage() {
   return (
     <div className="pt-20">
+      <BreadcrumbJsonLd trail={[{ name: "Projects", path: "/projects" }]} />
       <ProjectsClient />
     </div>
   );
