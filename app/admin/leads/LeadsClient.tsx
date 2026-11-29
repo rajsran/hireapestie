@@ -68,35 +68,6 @@ function formatDate(iso: string) {
   });
 }
 
-const TURF_SIZE_OPTIONS = ["Under 50m²", "50–100m²", "100–200m²", "200m²+"];
-const ADDON_TYPE_OPTIONS = ["Add-on", "Standalone"];
-
-function Select({ label, value, options, onChange }: {
-  label: string;
-  value: string;
-  options: string[];
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">{label}</span>
-      <select
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-400"
-      >
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
-    </div>
-  );
-}
-
-function isTurf(service?: string) {
-  return service === "Synthetic Turf Deep Clean";
-}
-function isMesh(service?: string) {
-  return service === "Pet Odour & Stain Treatment" || service === "Moss & Algae Removal";
-}
 
 function LeadCard({ lead, onDelete, onQuoteSent }: {
   lead: Lead;
@@ -106,10 +77,7 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
   const [expanded, setExpanded] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
 
-  // Editable fields
-  const [turfSize,     setTurfSize]     = useState(lead.turfSize ?? TURF_SIZE_OPTIONS[0]);
-  const [serviceDetail, setServiceDetail] = useState(lead.serviceDetail ?? ADDON_TYPE_OPTIONS[0]);
-  const [amount,      setAmount]      = useState(lead.finalQuote ? String(lead.finalQuote) : "");
+  const [amount, setAmount] = useState(lead.finalQuote ? String(lead.finalQuote) : "");
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("");
 
@@ -133,11 +101,7 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
     setWarning("");
     setSending(true);
 
-    const updates = isTurf(lead.service)
-      ? { turfSize }
-      : isMesh(lead.service)
-        ? { serviceDetail }
-        : {};
+    const updates = {};
 
     try {
       const res = await fetch("/api/admin/leads/send-quote", {
@@ -221,10 +185,17 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
               <span className="text-[10px] font-semibold uppercase tracking-wide text-orange-500">{lead.service}</span>
             </div>
           )}
-          {lead.turfSize && (
+          {(lead.bedrooms || lead.turfSize) && (
             <div className="flex items-center gap-1 text-gray-500">
               <Ruler className="w-3 h-3 text-gray-400" />
-              <span className="text-xs font-medium">{lead.turfSize}</span>
+              <span className="text-xs font-medium">
+                {lead.bedrooms ? `${lead.bedrooms} bed` : lead.turfSize}
+              </span>
+            </div>
+          )}
+          {lead.type && (
+            <div className="flex items-center gap-1 text-gray-500">
+              <span className="text-xs font-medium">{lead.type}</span>
             </div>
           )}
           {locationText && (
@@ -353,14 +324,6 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
               </button>
             ) : (
               <div className="bg-gray-50 rounded-xl p-3 space-y-3 border border-gray-100">
-
-                {/* Editable job fields */}
-                {isTurf(lead.service) && (
-                  <Select label="Area" value={turfSize} options={TURF_SIZE_OPTIONS} onChange={setTurfSize} />
-                )}
-                {isMesh(lead.service) && (
-                  <Select label="Type" value={serviceDetail} options={ADDON_TYPE_OPTIONS} onChange={setServiceDetail} />
-                )}
 
                 {/* Final amount */}
                 <div className="flex flex-col gap-1">

@@ -1,16 +1,16 @@
-import * as postmark from "postmark";
+import { Resend } from "resend";
 import { InvoiceData } from "./generateInvoicePdf";
 
 function getClient() {
-  return new postmark.ServerClient(process.env.POSTMARK_SERVER_TOKEN!);
+  return new Resend(process.env.RESEND_API_KEY!);
 }
 
 export async function sendInvoiceEmail(invoice: InvoiceData, pdfBuffer: Buffer): Promise<void> {
   if (!invoice.customerEmail) return;
 
-  const client = getClient();
-  const FROM_EMAIL = process.env.POSTMARK_FROM_EMAIL!;
-  const BUSINESS_EMAIL = process.env.BUSINESS_EMAIL!;
+  const resend = getClient();
+  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
+  const BUSINESS_EMAIL = process.env.BUSINESS_EMAIL ?? FROM_EMAIL;
   const firstName = invoice.customerName?.split(" ")[0] ?? "there";
 
   const dueDateHtml = invoice.dueDate
@@ -74,31 +74,27 @@ export async function sendInvoiceEmail(invoice: InvoiceData, pdfBuffer: Buffer):
     </div>`;
 
   const attachment = {
-    Name: `HireAPestie-Invoice-${invoice.invoiceNumber}.pdf`,
-    Content: pdfBuffer.toString("base64"),
-    ContentType: "application/pdf",
-    ContentID: "",
+    filename: `HireAPestie-Invoice-${invoice.invoiceNumber}.pdf`,
+    content: pdfBuffer,
   };
 
-  await client.sendEmailBatch([
-    {
-      From: FROM_EMAIL,
-      To: invoice.customerEmail,
-      Subject: `Tax Invoice ${invoice.invoiceNumber} — Hire a Pestie`,
-      HtmlBody: customerHtml,
-      Attachments: [attachment],
-      MessageStream: "outbound",
-    },
-    {
-      From: FROM_EMAIL,
-      To: BUSINESS_EMAIL,
-      Subject: `[Copy] Invoice ${invoice.invoiceNumber} — ${invoice.customerName ?? "Customer"}`,
-      HtmlBody: customerHtml.replace(
+  await Promise.all([
+    resend.emails.send({
+      from: FROM_EMAIL,
+      to: invoice.customerEmail,
+      subject: `Tax Invoice ${invoice.invoiceNumber} — Hire a Pestie`,
+      html: customerHtml,
+      attachments: [attachment],
+    }),
+    resend.emails.send({
+      from: FROM_EMAIL,
+      to: BUSINESS_EMAIL,
+      subject: `[Copy] Invoice ${invoice.invoiceNumber} — ${invoice.customerName ?? "Customer"}`,
+      html: customerHtml.replace(
         '<div style="background:#ffffff;padding:32px;border:1px solid #e5e7eb;border-top:none;">',
         `<div style="background:#ffffff;padding:32px;border:1px solid #e5e7eb;border-top:none;">${adminBannerHtml}`
       ),
-      Attachments: [attachment],
-      MessageStream: "outbound",
-    },
+      attachments: [attachment],
+    }),
   ]);
 }

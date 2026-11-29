@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { QuoteLead, isTurfService, calcTurfEstimate } from "@/lib/pricing";
+import { QuoteLead, isTurfService, calcTurfEstimate, isPestService, calcPestEstimate } from "@/lib/pricing";
 import { generateQuotePdf } from "@/lib/generateQuotePdf";
 import { sendQuoteEmail } from "@/lib/sendQuoteEmail";
 import { savePdf } from "@/lib/leads";
@@ -99,7 +99,13 @@ export async function POST(req: NextRequest) {
     }
 
     // Calculate estimate synchronously — no async needed
-    const estimate = isTurfService(lead.service) ? calcTurfEstimate(lead) : null;
+    const estimate = isTurfService(lead.service)
+      ? calcTurfEstimate(lead)
+      : isPestService(lead.service)
+        ? calcPestEstimate(lead)
+        : lead.estimatedTotal
+          ? { low: lead.estimatedTotal, high: lead.estimatedTotal }
+          : null;
 
     const leadId = `lead-${Date.now()}`;
     const shortId = Math.random().toString(36).slice(2, 8);
@@ -137,7 +143,9 @@ export async function POST(req: NextRequest) {
           const firstName = (lead.name ?? "").split(" ")[0] || "there";
           const estimateText = estimate
             ? ` Your estimate is ${estimate.low === estimate.high ? `$${estimate.low}` : `$${estimate.low}–$${estimate.high}`}.`
-            : "";
+            : lead.estimatedTotal
+              ? ` Your estimate is $${lead.estimatedTotal}.`
+              : "";
           const quoteLink = pdfUrl ? await shortenUrl(`${siteUrl}/q/${shortId}`) : "";
           const linkText = quoteLink ? ` View your quote: ${quoteLink}` : "";
           await sendSms(

@@ -1,7 +1,7 @@
 import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 import path from "path";
-import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate } from "./pricing";
+import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate, isPestService, calcPestEstimate } from "./pricing";
 
 // ── Update this with the real ABN ──────────────────────────────────────────────
 const COMPANY_ABN = "27 700 387 079";
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     marginBottom: 36,
     paddingBottom: 20,
     borderBottomWidth: 2,
-    borderBottomColor: "#5A8F1C",
+    borderBottomColor: "#5B21B6",
   },
   logo: {
     width: 160,
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: "#5A8F1C",
+    color: "#5B21B6",
     letterSpacing: 1.2,
     textTransform: "uppercase",
     marginBottom: 8,
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#5A8F1C",
+    backgroundColor: "#5B21B6",
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 4,
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#f3f4f6",
   },
   tableRowAlt: {
-    backgroundColor: "#EDF8F2",
+    backgroundColor: "#EDE9FE",
   },
   tableCell: {
     fontSize: 9,
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   tableCellRight: {
     fontSize: 9,
     fontFamily: "Helvetica-Bold",
-    color: "#5A8F1C",
+    color: "#5B21B6",
     textAlign: "right",
     width: 80,
   },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingVertical: 9,
     paddingHorizontal: 12,
-    backgroundColor: "#5A8F1C",
+    backgroundColor: "#5B21B6",
     borderRadius: 4,
     marginTop: 2,
   },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
 
   // Booking box
   bookingBox: {
-    backgroundColor: "#5A8F1C",
+    backgroundColor: "#5B21B6",
     borderRadius: 8,
     padding: 14,
     marginBottom: 16,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   bookingBadge: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: "#5A8F1C",
+    color: "#5B21B6",
     backgroundColor: "#ffffff",
     borderRadius: 4,
     paddingHorizontal: 8,
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   footerRight: {
     fontSize: 8,
-    color: "#5A8F1C",
+    color: "#5B21B6",
     fontFamily: "Helvetica-Bold",
     textAlign: "right",
     lineHeight: 1.5,
@@ -407,7 +407,7 @@ function QuotePdfDocument({ lead, estimate, finalAmount, booking }: {
 
         // ── Estimate / Final Quote ──
         finalAmount != null
-          ? React.createElement(View, { style: { ...styles.estimateBox, backgroundColor: "#5A8F1C" } },
+          ? React.createElement(View, { style: { ...styles.estimateBox, backgroundColor: "#5B21B6" } },
               React.createElement(Text, { style: styles.estimateLabel }, "Final Quote"),
               React.createElement(Text, { style: styles.estimateAmount },
                 `$${finalAmount.toLocaleString()}`
@@ -463,7 +463,7 @@ function QuotePdfDocument({ lead, estimate, finalAmount, booking }: {
         finalAmount == null
           ? React.createElement(View, { style: styles.disclaimer },
               React.createElement(Text, { style: styles.disclaimerText },
-                "IMPORTANT: This is a rough estimate only, based on the information provided. Final pricing depends on site conditions, access, soil type, excavation requirements, and materials selected. All prices are subject to change. This estimate is valid for 30 days from the date above. A free on-site inspection is required before any formal quote or contract is issued."
+                "IMPORTANT: This is an estimate based on the details provided. Final pricing may vary depending on the severity of the infestation, property access, and site conditions confirmed on-site. All prices are subject to change. This estimate is valid for 30 days from the date above. A free on-site inspection is required before any formal quote or contract is issued."
               ),
             )
           : React.createElement(View, { style: { ...styles.disclaimer, backgroundColor: "#f0fdf4", borderColor: "#86efac" } },
@@ -491,7 +491,11 @@ export async function generateQuotePdf(
   finalAmount?: number,
   booking?: { bookingDate?: string; bookingTime?: string },
 ): Promise<Buffer> {
-  const estimate = isTurfService(lead.service) ? calcTurfEstimate(lead) : calcEstimate(lead);
+  const estimate = isTurfService(lead.service)
+    ? calcTurfEstimate(lead)
+    : isPestService(lead.service)
+      ? calcPestEstimate(lead)
+      : calcEstimate(lead);
   const doc = QuotePdfDocument({ lead, estimate, finalAmount, booking });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const buffer = await renderToBuffer(doc as any);

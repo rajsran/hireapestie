@@ -1,8 +1,8 @@
-import * as postmark from "postmark";
+import { Resend } from "resend";
 import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate } from "./pricing";
 
 function getClient() {
-  return new postmark.ServerClient(process.env.POSTMARK_SERVER_TOKEN!);
+  return new Resend(process.env.RESEND_API_KEY!);
 }
 
 function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: number; note?: string } | null, leadId?: string): string {
@@ -188,8 +188,10 @@ function buildBusinessHtml(lead: QuoteLead, estimate: { low: number; high: numbe
 const BASE_URL = "https://hireapestie.com.au";
 
 export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, finalAmount: number, leadId?: string): Promise<void> {
-  const client = getClient();
-  const FROM_EMAIL = process.env.POSTMARK_FROM_EMAIL!;
+  if (!lead.email) return;
+
+  const resend = getClient();
+  const FROM_EMAIL = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
   const firstName = lead.name?.split(" ")[0] ?? "there";
 
   const acceptUrl = leadId ? `${BASE_URL}/quote/accept?lead=${leadId}` : null;
@@ -244,27 +246,22 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
     </div>
   </div>`;
 
-  if (!lead.email) return;
-
-  await client.sendEmail({
-    From: FROM_EMAIL,
-    To: lead.email,
-    Subject: `Your Final Quote from Hire a Pestie — $${finalAmount.toLocaleString()}`,
-    HtmlBody: html,
-    Attachments: [{
-      Name: `HireAPestie-FinalQuote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
-      Content: pdfBuffer.toString("base64"),
-      ContentType: "application/pdf",
-      ContentID: "",
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: lead.email,
+    subject: `Your Final Quote from Hire a Pestie — $${finalAmount.toLocaleString()}`,
+    html,
+    attachments: [{
+      filename: `HireAPestie-FinalQuote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
+      content: pdfBuffer,
     }],
-    MessageStream: "outbound",
   });
 }
 
 export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuote?: number }, address: string): Promise<void> {
-  const client = getClient();
-  const FROM_EMAIL    = process.env.POSTMARK_FROM_EMAIL!;
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL!;
+  const resend = getClient();
+  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
@@ -296,19 +293,18 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
     </div>
   </div>`;
 
-  await client.sendEmail({
-    From: FROM_EMAIL,
-    To: BUSINESS_EMAIL,
-    Subject: `✓ Quote Accepted — ${lead.name ?? "Customer"} · $${lead.finalQuote?.toLocaleString() ?? "?"}`,
-    HtmlBody: html,
-    MessageStream: "outbound",
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: BUSINESS_EMAIL,
+    subject: `✓ Quote Accepted — ${lead.name ?? "Customer"} · $${lead.finalQuote?.toLocaleString() ?? "?"}`,
+    html,
   });
 }
 
 export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?: number }): Promise<void> {
-  const client = getClient();
-  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL!;
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL!;
+  const resend = getClient();
+  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
@@ -338,12 +334,11 @@ export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?:
     </div>
   </div>`;
 
-  await client.sendEmail({
-    From: FROM_EMAIL,
-    To: BUSINESS_EMAIL,
-    Subject: `? Help Requested — ${lead.name ?? "Customer"} · ${lead.service ?? "Quote"}`,
-    HtmlBody: html,
-    MessageStream: "outbound",
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: BUSINESS_EMAIL,
+    subject: `? Help Requested — ${lead.name ?? "Customer"} · ${lead.service ?? "Quote"}`,
+    html,
   });
 }
 
@@ -354,9 +349,9 @@ export async function sendEarlyLeadEmail(contact: {
   postcode?: string;
   suburb?: string;
 }): Promise<void> {
-  const client = getClient();
-  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL!;
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL!;
+  const resend = getClient();
+  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const rows = [
@@ -391,52 +386,43 @@ export async function sendEarlyLeadEmail(contact: {
     </div>
   </div>`;
 
-  await client.sendEmail({
-    From: FROM_EMAIL,
-    To: BUSINESS_EMAIL,
-    Subject: `🔔 Early Lead: ${contact.name} just started a quote`,
-    HtmlBody: html,
-    MessageStream: "outbound",
+  await resend.emails.send({
+    from: FROM_EMAIL,
+    to: BUSINESS_EMAIL,
+    subject: `🔔 Early Lead: ${contact.name} just started a quote`,
+    html,
   });
 }
 
 export async function sendQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, leadId?: string): Promise<void> {
-  const client       = getClient();
-  const FROM_EMAIL   = process.env.POSTMARK_FROM_EMAIL!;
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL!;
+  const resend = getClient();
+  const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
   const estimate = isTurfService(lead.service) ? calcTurfEstimate(lead) : calcEstimate(lead);
-  const pdfAttachment = {
-    Name: `HireAPestie-Quote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
-    Content: pdfBuffer.toString("base64"),
-    ContentType: "application/pdf",
-    ContentID: "",
+  const attachment = {
+    filename: `HireAPestie-Quote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
+    content: pdfBuffer,
   };
 
-  const emails: postmark.Models.Message[] = [];
+  const sends: Promise<unknown>[] = [];
 
   if (lead.email) {
-    emails.push({
-      From: FROM_EMAIL,
-      To: lead.email,
-      Subject: `Your Hire a Pestie Quote — ${lead.service}`,
-      HtmlBody: buildCustomerHtml(lead, estimate, leadId),
-      Attachments: [pdfAttachment],
-      MessageStream: "outbound",
-    });
+    sends.push(resend.emails.send({
+      from: FROM_EMAIL,
+      to: lead.email,
+      subject: `Your Hire a Pestie Quote — ${lead.service}`,
+      html: buildCustomerHtml(lead, estimate, leadId),
+      attachments: [attachment],
+    }));
   }
 
-  emails.push({
-    From: FROM_EMAIL,
-    To: BUSINESS_EMAIL,
-    Subject: `New Lead: ${lead.name ?? "Unknown"} — ${lead.service}`,
-    HtmlBody: buildBusinessHtml(lead, estimate),
-    Attachments: [pdfAttachment],
-    MessageStream: "outbound",
-  });
+  sends.push(resend.emails.send({
+    from: FROM_EMAIL,
+    to: BUSINESS_EMAIL,
+    subject: `New Lead: ${lead.name ?? "Unknown"} — ${lead.service}`,
+    html: buildBusinessHtml(lead, estimate),
+    attachments: [attachment],
+  }));
 
-  if (emails.length === 1) {
-    await client.sendEmail(emails[0]);
-  } else {
-    await client.sendEmailBatch(emails);
-  }
+  await Promise.all(sends);
 }
