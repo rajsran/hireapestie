@@ -1,17 +1,18 @@
 import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 import path from "path";
+import fs from "fs";
 import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate, isPestService, calcPestEstimate } from "./pricing";
 
 // ── Update this with the real ABN ──────────────────────────────────────────────
 const COMPANY_ABN = "27 700 387 079";
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const LOGO_PATH = { data: fs.readFileSync(path.join(process.cwd(), "public", "logo.png")), format: "png" as const };
 
 const styles = StyleSheet.create({
   page: {
     fontFamily: "Helvetica",
     fontSize: 10,
-    color: "#0F172A",
+    color: "#1E2328",
     paddingTop: 48,
     paddingBottom: 60,
     paddingHorizontal: 48,
@@ -26,10 +27,10 @@ const styles = StyleSheet.create({
     marginBottom: 36,
     paddingBottom: 20,
     borderBottomWidth: 2,
-    borderBottomColor: "#5B21B6",
+    borderBottomColor: "#5A8F1C",
   },
   logo: {
-    width: 160,
+    width: 150,
     height: 60,
     objectFit: "contain",
   },
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
   quoteNumber: {
     fontSize: 13,
     fontFamily: "Helvetica-Bold",
-    color: "#0F172A",
+    color: "#1E2328",
   },
   quoteDate: {
     fontSize: 9,
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: "#5B21B6",
+    color: "#5A8F1C",
     letterSpacing: 1.2,
     textTransform: "uppercase",
     marginBottom: 8,
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
   infoValue: {
     fontSize: 9,
     fontFamily: "Helvetica-Bold",
-    color: "#0F172A",
+    color: "#1E2328",
     flex: 1,
   },
 
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#5B21B6",
+    backgroundColor: "#5A8F1C",
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 4,
@@ -110,10 +111,10 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#f3f4f6",
+    borderBottomColor: "#F3F9E6",
   },
   tableRowAlt: {
-    backgroundColor: "#EDE9FE",
+    backgroundColor: "#F3F9E6",
   },
   tableCell: {
     fontSize: 9,
@@ -123,13 +124,13 @@ const styles = StyleSheet.create({
   tableCellBold: {
     fontSize: 9,
     fontFamily: "Helvetica-Bold",
-    color: "#0F172A",
+    color: "#1E2328",
     flex: 1,
   },
   tableCellRight: {
     fontSize: 9,
     fontFamily: "Helvetica-Bold",
-    color: "#5B21B6",
+    color: "#5A8F1C",
     textAlign: "right",
     width: 80,
   },
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingVertical: 9,
     paddingHorizontal: 12,
-    backgroundColor: "#5B21B6",
+    backgroundColor: "#5A8F1C",
     borderRadius: 4,
     marginTop: 2,
   },
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
 
   // Estimate box
   estimateBox: {
-    backgroundColor: "#152B57",
+    backgroundColor: "#232B5C",
     borderRadius: 8,
     padding: 20,
     marginBottom: 20,
@@ -185,10 +186,10 @@ const styles = StyleSheet.create({
 
   // No estimate box
   noEstimateBox: {
-    backgroundColor: "#f9fafb",
+    backgroundColor: "#FBFDF4",
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
+    borderColor: "#DCEEB5",
     padding: 20,
     marginBottom: 20,
     alignItems: "center",
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   noEstimateTitle: {
     fontSize: 12,
     fontFamily: "Helvetica-Bold",
-    color: "#0F172A",
+    color: "#1E2328",
     marginBottom: 4,
   },
   noEstimateNote: {
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
 
   // Booking box
   bookingBox: {
-    backgroundColor: "#5B21B6",
+    backgroundColor: "#5A8F1C",
     borderRadius: 8,
     padding: 14,
     marginBottom: 16,
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
   bookingBadge: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: "#5B21B6",
+    color: "#5A8F1C",
     backgroundColor: "#ffffff",
     borderRadius: 4,
     paddingHorizontal: 8,
@@ -239,9 +240,9 @@ const styles = StyleSheet.create({
 
   // Disclaimer
   disclaimer: {
-    backgroundColor: "#fffbeb",
+    backgroundColor: "#FFF4E5",
     borderWidth: 1,
-    borderColor: "#fde68a",
+    borderColor: "#F9C98A",
     borderRadius: 6,
     padding: 12,
     marginBottom: 24,
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
     left: 48,
     right: 48,
     borderTopWidth: 1,
-    borderTopColor: "#e5e7eb",
+    borderTopColor: "#DCEEB5",
     paddingTop: 12,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -272,7 +273,7 @@ const styles = StyleSheet.create({
   },
   footerRight: {
     fontSize: 8,
-    color: "#5B21B6",
+    color: "#5A8F1C",
     fontFamily: "Helvetica-Bold",
     textAlign: "right",
     lineHeight: 1.5,
@@ -407,12 +408,12 @@ function QuotePdfDocument({ lead, estimate, finalAmount, booking }: {
 
         // ── Estimate / Final Quote ──
         finalAmount != null
-          ? React.createElement(View, { style: { ...styles.estimateBox, backgroundColor: "#5B21B6" } },
+          ? React.createElement(View, { style: { ...styles.estimateBox, backgroundColor: "#5A8F1C" } },
               React.createElement(Text, { style: styles.estimateLabel }, "Final Quote"),
               React.createElement(Text, { style: styles.estimateAmount },
                 `$${finalAmount.toLocaleString()}`
               ),
-              React.createElement(Text, { style: { ...styles.estimateNote, color: "#a5d6a7" } },
+              React.createElement(Text, { style: { ...styles.estimateNote, color: "#8CC63F" } },
                 "This is your confirmed fixed price · No hidden costs"
               ),
             )
@@ -466,8 +467,8 @@ function QuotePdfDocument({ lead, estimate, finalAmount, booking }: {
                 "IMPORTANT: This is an estimate based on the details provided. Final pricing may vary depending on the severity of the infestation, property access, and site conditions confirmed on-site. All prices are subject to change. This estimate is valid for 30 days from the date above. A free on-site inspection is required before any formal quote or contract is issued."
               ),
             )
-          : React.createElement(View, { style: { ...styles.disclaimer, backgroundColor: "#f0fdf4", borderColor: "#86efac" } },
-              React.createElement(Text, { style: { ...styles.disclaimerText, color: "#166534" } },
+          : React.createElement(View, { style: { ...styles.disclaimer, backgroundColor: "#F3F9E6", borderColor: "#8CC63F" } },
+              React.createElement(Text, { style: { ...styles.disclaimerText, color: "#44700F" } },
                 "This is your confirmed final quote. Price is fixed and includes all labour and materials as discussed. Quote valid for 30 days from the date above. Payment is due upon completion of works."
               ),
             ),

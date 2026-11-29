@@ -127,7 +127,7 @@ export default function NewProjectPage() {
         </div>
       </div>
     )}
-    <div className="min-h-screen bg-gray-50 pt-20">
+    <div className="bg-[#FBFDF4] pt-4">
       <div className="max-w-2xl mx-auto px-4 py-10">
         <Link
           href="/admin/dashboard"

@@ -97,6 +97,32 @@ async function _runMigrations(): Promise<void> {
     `,
   ]);
 
+  // Job applications from the public /join page
+  await sql`
+    CREATE TABLE IF NOT EXISTS applicants (
+      id             TEXT PRIMARY KEY,
+      full_name      TEXT NOT NULL,
+      email          TEXT NOT NULL,
+      phone          TEXT NOT NULL,
+      suburb         TEXT,
+      postcode       TEXT,
+      role           TEXT,
+      experience     TEXT,
+      pest_licence   TEXT,
+      licence_number TEXT,
+      drivers_licence BOOLEAN DEFAULT FALSE,
+      work_rights    TEXT,
+      availability   TEXT,
+      start_date     TEXT,
+      message        TEXT,
+      resume_url     TEXT,
+      status         TEXT DEFAULT 'new',
+      created_at     TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS idx_applicants_created_at ON applicants(created_at DESC)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_applicants_status ON applicants(status)`;
+
   // All ALTER TABLE migrations in parallel — safe since they're idempotent
   await Promise.all([
     sql`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS service TEXT`,
@@ -105,6 +131,13 @@ async function _runMigrations(): Promise<void> {
     sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS photo_url TEXT`,
     sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS photo_urls TEXT`,
     sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS notes TEXT`,
+    // Contact details exactly as submitted with THIS quote, so a later quote from
+    // the same email (which updates the shared customer row) can't rewrite history.
+    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS contact_name TEXT`,
+    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS contact_email TEXT`,
+    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS contact_phone TEXT`,
+    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS contact_suburb TEXT`,
+    sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS contact_postcode TEXT`,
   ]);
 
   // Indexes — all idempotent, all in parallel
@@ -115,6 +148,11 @@ async function _runMigrations(): Promise<void> {
     sql`CREATE INDEX IF NOT EXISTS idx_invoices_quote_id   ON invoices(quote_id)`,
     sql`CREATE INDEX IF NOT EXISTS idx_invoices_created_at ON invoices(created_at DESC)`,
     sql`CREATE INDEX IF NOT EXISTS idx_customers_created_at ON customers(created_at DESC)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_quotes_short_id       ON quotes(short_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_quotes_status         ON quotes(accepted, quote_sent_at)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_quotes_contact_email  ON quotes(contact_email)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_invoices_status       ON invoices(status)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_customers_email       ON customers(LOWER(email))`,
   ]);
 }
 

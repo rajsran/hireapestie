@@ -436,7 +436,7 @@ export default function InvoicesClient({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-8">
+    <div className="bg-[#FBFDF4] pt-2">
       {/* Global toast */}
       {toast && (
         <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-semibold transition-all

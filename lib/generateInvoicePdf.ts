@@ -1,15 +1,16 @@
 import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 import path from "path";
+import fs from "fs";
 
 const COMPANY_ABN = "27 700 387 079";
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const LOGO_PATH = { data: fs.readFileSync(path.join(process.cwd(), "public", "logo.png")), format: "png" as const };
 
 const styles = StyleSheet.create({
   page: {
     fontFamily: "Helvetica",
     fontSize: 10,
-    color: "#1a1a2e",
+    color: "#1E2328",
     paddingTop: 48,
     paddingBottom: 60,
     paddingHorizontal: 48,
@@ -22,7 +23,7 @@ const styles = StyleSheet.create({
     marginBottom: 36,
     paddingBottom: 20,
     borderBottomWidth: 2,
-    borderBottomColor: "#1b2d6e",
+    borderBottomColor: "#232B5C",
   },
   logo: { width: 160, height: 60, objectFit: "contain" },
   headerRight: { alignItems: "flex-end" },
@@ -30,66 +31,66 @@ const styles = StyleSheet.create({
     fontSize: 9, color: "#6b7280", letterSpacing: 1,
     textTransform: "uppercase", marginBottom: 2,
   },
-  invoiceNumber: { fontSize: 13, fontFamily: "Helvetica-Bold", color: "#1a1a2e" },
+  invoiceNumber: { fontSize: 13, fontFamily: "Helvetica-Bold", color: "#1E2328" },
   invoiceDate: { fontSize: 9, color: "#6b7280", marginTop: 2 },
 
   twoCol: { flexDirection: "row", gap: 24, marginBottom: 24 },
   col: { flex: 1 },
   sectionTitle: {
-    fontSize: 8, fontFamily: "Helvetica-Bold", color: "#1b2d6e",
+    fontSize: 8, fontFamily: "Helvetica-Bold", color: "#232B5C",
     letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 8,
   },
   infoRow: { flexDirection: "row", marginBottom: 4 },
   infoLabel: { fontSize: 9, color: "#6b7280", width: 60 },
-  infoValue: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#1a1a2e", flex: 1 },
+  infoValue: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#1E2328", flex: 1 },
 
   table: { marginBottom: 24 },
   tableHeader: {
-    flexDirection: "row", backgroundColor: "#1b2d6e",
+    flexDirection: "row", backgroundColor: "#232B5C",
     paddingVertical: 7, paddingHorizontal: 12, borderRadius: 4, marginBottom: 1,
   },
   tableHeaderText: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#ffffff", flex: 1 },
   tableRow: {
     flexDirection: "row", paddingVertical: 7, paddingHorizontal: 12,
-    borderBottomWidth: 1, borderBottomColor: "#f3f4f6",
+    borderBottomWidth: 1, borderBottomColor: "#F3F9E6",
   },
-  tableRowAlt: { backgroundColor: "#eef1fb" },
+  tableRowAlt: { backgroundColor: "#F3F9E6" },
   tableCell: { fontSize: 9, color: "#374151", flex: 1 },
-  tableCellBold: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#1a1a2e", flex: 1 },
+  tableCellBold: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#1E2328", flex: 1 },
 
   amountBox: {
-    backgroundColor: "#1b2d6e", borderRadius: 8, padding: 20,
+    backgroundColor: "#232B5C", borderRadius: 8, padding: 20,
     marginBottom: 20, alignItems: "center",
   },
   amountLabel: {
-    fontSize: 8, color: "#a0b8d8", letterSpacing: 1.2,
+    fontSize: 8, color: "#DCEEB5", letterSpacing: 1.2,
     textTransform: "uppercase", marginBottom: 6,
   },
   amountValue: { fontSize: 32, fontFamily: "Helvetica-Bold", color: "#ffffff", marginBottom: 4 },
-  amountSub: { fontSize: 9, color: "#a0b8d8" },
+  amountSub: { fontSize: 9, color: "#DCEEB5" },
 
   notesBox: {
-    backgroundColor: "#f9fafb", borderRadius: 6, borderWidth: 1,
-    borderColor: "#e5e7eb", padding: 12, marginBottom: 20,
+    backgroundColor: "#FBFDF4", borderRadius: 6, borderWidth: 1,
+    borderColor: "#DCEEB5", padding: 12, marginBottom: 20,
   },
   notesText: { fontSize: 9, color: "#374151", lineHeight: 1.6 },
 
   bankBox: {
-    backgroundColor: "#f0f4ff", borderRadius: 6, borderWidth: 1,
-    borderColor: "#c7d4f5", padding: 12, marginBottom: 20,
+    backgroundColor: "#F3F9E6", borderRadius: 6, borderWidth: 1,
+    borderColor: "#DCEEB5", padding: 12, marginBottom: 20,
   },
   bankRow: { flexDirection: "row", marginBottom: 4 },
   bankLabel: { fontSize: 9, color: "#6b7280", width: 80 },
-  bankValue: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#1a1a2e", flex: 1 },
+  bankValue: { fontSize: 9, fontFamily: "Helvetica-Bold", color: "#1E2328", flex: 1 },
 
   footer: {
     position: "absolute", bottom: 32, left: 48, right: 48,
-    borderTopWidth: 1, borderTopColor: "#e5e7eb", paddingTop: 12,
+    borderTopWidth: 1, borderTopColor: "#DCEEB5", paddingTop: 12,
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
   footerLeft: { fontSize: 8, color: "#9ca3af", lineHeight: 1.5 },
   footerRight: {
-    fontSize: 8, color: "#1b2d6e", fontFamily: "Helvetica-Bold",
+    fontSize: 8, color: "#232B5C", fontFamily: "Helvetica-Bold",
     textAlign: "right", lineHeight: 1.5,
   },
 });
@@ -210,9 +211,9 @@ function InvoicePdfDocument({ invoice }: { invoice: InvoiceData }) {
             )
           ),
           // Total row
-          React.createElement(View, { style: { flexDirection: "row", paddingVertical: 8, paddingHorizontal: 12, backgroundColor: "#f3f4f6" } },
+          React.createElement(View, { style: { flexDirection: "row", paddingVertical: 8, paddingHorizontal: 12, backgroundColor: "#F3F9E6" } },
             React.createElement(Text, { style: { ...styles.tableCellBold, flex: 3 } }, "Total (inc. GST)"),
-            React.createElement(Text, { style: { ...styles.tableCellBold, textAlign: "right", color: "#1b2d6e", fontSize: 11 } },
+            React.createElement(Text, { style: { ...styles.tableCellBold, textAlign: "right", color: "#232B5C", fontSize: 11 } },
               `$${invoice.amount.toLocaleString("en-AU", { minimumFractionDigits: 2 })}`
             ),
           ),

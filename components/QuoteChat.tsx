@@ -10,6 +10,7 @@ const CONFIG = {
   services: [
     { id: "general-pest",       emoji: "🐛", name: "General Pest Control",      sub: "Cockroaches, ants, spiders, silverfish & more", from: "From $200", popular: true },
     { id: "termite-inspection", emoji: "🔍", name: "Termite Inspection",         sub: "Thorough inspection with detailed written report", from: "$280 fixed"              },
+    { id: "termite-treatment",  emoji: "🐜", name: "Termite Treatment",          sub: "Treat and protect your home from active termites", from: "Custom quote"           },
     { id: "rodent-control",     emoji: "🐭", name: "Rodent Control",             sub: "Rats & mice — baiting, trapping & exclusion",   from: "From $220"               },
     { id: "bed-bug",            emoji: "🛏️",  name: "Bed Bug Treatment",          sub: "Chemical treatment — full bedroom inspection",  from: "From $380"               },
     { id: "pre-construction",   emoji: "🏗️",  name: "Pre-Construction Treatment", sub: "Termite barrier before your slab is poured",   from: "Custom quote"            },
@@ -43,7 +44,7 @@ const CONFIG = {
     "bed-bug":            { "1–2": 380, "3": 480 },
   } as Record<string, number | Record<string, number>>,
 
-  customServices:   ["pre-construction", "commercial"],
+  customServices:   ["termite-treatment", "pre-construction", "commercial"],
   flatRateServices: ["termite-inspection"],
 
   propertyTypes: [

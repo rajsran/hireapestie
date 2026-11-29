@@ -27,7 +27,7 @@ export default function ContactClient() {
               </div>
               <div>
                 <p className="text-ink-300 text-xs uppercase tracking-widest mb-1">Phone</p>
-                <a href="tel:0433240617" className="text-ink-900 font-semibold hover:text-violet-600 transition-colors block">0433 240 617</a>
+                <a href="tel:0448163783" className="text-ink-900 font-semibold hover:text-violet-600 transition-colors block">0448 163 783</a>
               </div>
             </li>
             <li className="flex items-start gap-4">
@@ -56,7 +56,7 @@ export default function ContactClient() {
               </div>
               <div>
                 <p className="text-ink-300 text-xs uppercase tracking-widest mb-1">Email</p>
-                <a href="mailto:admin@turfcleanpros.com.au" className="text-ink-900 font-semibold hover:text-violet-600 transition-colors block">admin@turfcleanpros.com.au</a>
+                <a href="mailto:info@hireapestie.com.au" className="text-ink-900 font-semibold hover:text-violet-600 transition-colors block">info@hireapestie.com.au</a>
               </div>
             </li>
           </ul>

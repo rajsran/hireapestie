@@ -72,7 +72,8 @@ async function upsertCustomerAndQuote(
         id, customer_id, service, turf_size, service_detail,
         levels, roof_type, bedrooms, panels,
         type, size, timeline, estimate_low, estimate_high,
-        pdf_url, short_id, photo_url, photo_urls, notes, created_at
+        pdf_url, short_id, photo_url, photo_urls, notes,
+        contact_name, contact_email, contact_phone, contact_suburb, contact_postcode, created_at
       ) VALUES (
         ${quoteId}, ${customerId}, ${lead.service ?? null},
         ${lead.turfSize ?? null}, ${lead.serviceDetail ?? null},
@@ -82,7 +83,9 @@ async function upsertCustomerAndQuote(
         ${estimate?.low ?? null}, ${estimate?.high ?? null},
         ${pdfUrl ?? null}, ${shortId},
         ${photoUrls?.[0] ?? null}, ${photoUrls && photoUrls.length > 0 ? JSON.stringify(photoUrls) : null},
-        ${lead.notes ?? null}, NOW()
+        ${lead.notes ?? null},
+        ${lead.name ?? null}, ${lead.email ?? null}, ${lead.phone ?? null},
+        ${lead.suburb ?? null}, ${lead.postcode ?? null}, NOW()
       )
     `;
   } catch (err) {

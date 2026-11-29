@@ -50,7 +50,7 @@ export default function HeroAdminClient({ initialUrls }: { initialUrls: string[]
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20">
+    <div className="bg-[#FBFDF4] pt-4">
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="flex items-center gap-3 mb-8">
           <Link href="/admin/dashboard" className="text-gray-400 hover:text-gray-600 transition-colors">

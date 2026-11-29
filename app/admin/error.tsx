@@ -6,7 +6,7 @@ import Link from "next/link";
 // (most commonly: DATABASE_URL missing/invalid, or the database is unreachable).
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#FBFDF4] flex items-center justify-center px-4">
       <div className="bg-white rounded-2xl border-2 border-ink-900 shadow-card p-8 w-full max-w-md text-center">
         <h1 className="font-display font-bold text-2xl text-ink-900 mb-2">This admin page couldn&apos;t load</h1>
         <p className="text-ink-500 text-sm mb-4">

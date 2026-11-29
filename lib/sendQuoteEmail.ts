@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { logoAttachment, emailHeader } from "./emailLogo";
 import { QuoteLead, calcEstimate, isTurfService, calcTurfEstimate } from "./pricing";
 
 function getClient() {
@@ -11,23 +12,23 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
   const isTurf = isTurfService(lead.service);
 
   const estimateHtml = isLandscaping
-    ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
-        <p style="font-weight:bold;color:#166534;margin:0 0 6px;">Free On-Site Consultation</p>
-        <p style="color:#4b7c5a;font-size:12px;margin:0;">We'll visit, discuss your vision, and provide a fixed quote — no obligation.</p>
+    ? `<div style="background:#F3F9E6;border:1px solid #DCEEB5;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
+        <p style="font-weight:bold;color:#44700F;margin:0 0 6px;">Free On-Site Consultation</p>
+        <p style="color:#44700F;font-size:12px;margin:0;">We'll visit, discuss your vision, and provide a fixed quote — no obligation.</p>
       </div>`
     : lead.estimatedTotal != null
-      ? `<div style="background:#152B57;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
+      ? `<div style="background:#232B5C;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
           <p style="color:#9ca3af;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Estimated Total</p>
           <p style="color:#ffffff;font-size:32px;font-weight:bold;margin:0 0 4px;">$${lead.estimatedTotal.toLocaleString()}</p>
           <p style="color:#6b7280;font-size:12px;margin:0;">Based on details provided · Final confirmed on-site</p>
         </div>`
     : estimate
-      ? `<div style="background:#1a1a2e;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
+      ? `<div style="background:#1E2328;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
           <p style="color:#9ca3af;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Starting Price</p>
           <p style="color:#ffffff;font-size:28px;font-weight:bold;margin:0 0 6px;">$${estimate.low.toLocaleString()} – $${estimate.high.toLocaleString()}</p>
           ${estimate.note ? `<p style="color:#6b7280;font-size:12px;margin:0;">${estimate.note}</p>` : ""}
         </div>`
-      : `<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
+      : `<div style="background:#FBFDF4;border:1px solid #DCEEB5;border-radius:10px;padding:20px;text-align:center;margin:20px 0;">
           <p style="font-weight:bold;margin:0 0 6px;">Free On-Site Inspection Required</p>
           <p style="color:#6b7280;font-size:12px;margin:0;">We'll come to you and provide a fixed accurate quote — no obligation.</p>
         </div>`;
@@ -50,13 +51,10 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
       : [["Service", lead.type || lead.service], ["Size", lead.size], ["Timeline", lead.timeline]];
 
   return `
-  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;">
-    <div style="background:#1b2d6e;padding:28px 32px;border-radius:10px 10px 0 0;">
-      <img src="https://hireapestie.com.au/logo.png" alt="Hire a Pestie" style="height:48px;max-width:200px;object-fit:contain;display:block;margin-bottom:8px;" />
-      <p style="color:#a0b8d8;margin:0;font-size:13px;">Your Pest Inspection &amp; Control Partner</p>
-    </div>
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
+    ${emailHeader(`Your Pest Inspection &amp; Control Partner`)}
 
-    <div style="background:#ffffff;padding:32px;border:1px solid #e5e7eb;border-top:none;">
+    <div style="background:#ffffff;padding:32px;border:1px solid #DCEEB5;border-top:none;">
       <p style="font-size:16px;margin:0 0 16px;">Hi ${firstName},</p>
       <p style="color:#374151;line-height:1.6;margin:0 0 20px;">
         ${isLandscaping
@@ -65,12 +63,12 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
         }
       </p>
 
-      <h2 style="font-size:13px;color:#1b2d6e;letter-spacing:1px;text-transform:uppercase;margin:0 0 12px;">Job Details</h2>
+      <h2 style="font-size:13px;color:#232B5C;letter-spacing:1px;text-transform:uppercase;margin:0 0 12px;">Job Details</h2>
       <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
         ${jobRows.filter(([, v]) => v).map(([label, value], i) => `
-          <tr style="background:${i % 2 === 0 ? "#eef1fb" : "#ffffff"};">
+          <tr style="background:${i % 2 === 0 ? "#F3F9E6" : "#ffffff"};">
             <td style="padding:9px 12px;font-size:13px;color:#6b7280;width:40%;">${label}</td>
-            <td style="padding:9px 12px;font-size:13px;font-weight:bold;color:#1a1a2e;">${value}</td>
+            <td style="padding:9px 12px;font-size:13px;font-weight:bold;color:#1E2328;">${value}</td>
           </tr>
         `).join("")}
       </table>
@@ -78,22 +76,22 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
       ${leadId ? `
       <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:10px;">
         <tr>
-          <td align="center" bgcolor="#5A8F1C" style="border-radius:8px;padding:0;">
+          <td align="center" bgcolor="#F58A1F" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
             <a href="${BASE_URL}/quote/accept?lead=${leadId}" style="display:block;padding:16px 24px;color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">&#10003; Accept Quote</a>
           </td>
         </tr>
       </table>
       <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:20px;">
         <tr>
-          <td align="center" bgcolor="#e5e7eb" style="border-radius:8px;padding:0;">
-            <a href="${BASE_URL}/quote/help?lead=${leadId}" style="display:block;padding:16px 24px;color:#1b2d6e;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">? Need Help</a>
+          <td align="center" bgcolor="#ffffff" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
+            <a href="${BASE_URL}/quote/help?lead=${leadId}" style="display:block;padding:16px 24px;color:#1E2328;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">? Need Help</a>
           </td>
         </tr>
       </table>` : ""}
 
       ${estimateHtml}
 
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;margin-bottom:24px;">
+      <div style="background:#FFF4E5;border:1px solid #F9C98A;border-radius:8px;padding:14px;margin-bottom:24px;">
         <p style="color:#92400e;font-size:12px;line-height:1.6;margin:0;">
           <strong>Note:</strong> This is a rough estimate only. Final price depends on site conditions, access, soil type, and materials. A free on-site visit gives you a fixed, accurate quote.
         </p>
@@ -106,13 +104,13 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
 
       ${leadId ? "" : `
       <div style="text-align:center;margin:24px 0;">
-        <a href="tel:0433240617" style="display:inline-block;background:#1b2d6e;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:bold;font-size:14px;width:220px;">
+        <a href="tel:0448163783" style="display:inline-block;background:#F58A1F;border:2px solid #1E2328;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:bold;font-size:14px;width:220px;">
           Call 0448 163 783
         </a>
       </div>`}
     </div>
 
-    <div style="background:#f9fafb;padding:20px 32px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;text-align:center;">
+    <div style="background:#FBFDF4;padding:20px 32px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;text-align:center;">
       <p style="color:#9ca3af;font-size:11px;margin:0;">Hire a Pestie · Melbourne · Geelong · Bendigo · Ballarat</p>
       <p style="color:#9ca3af;font-size:11px;margin:4px 0 0;">info@hireapestie.com.au · 0448 163 783</p>
     </div>
@@ -166,15 +164,15 @@ function buildBusinessHtml(lead: QuoteLead, estimate: { low: number; high: numbe
         ];
 
   return `
-  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;">
-    <div style="background:#1a1a2e;padding:20px 28px;border-radius:10px 10px 0 0;">
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
+    <div style="background:#1E2328;padding:20px 28px;border-radius:10px 10px 0 0;">
       <h2 style="color:#ffffff;margin:0;font-size:18px;">New ${isLandscaping ? "Landscaping Enquiry" : "Quote Lead"}</h2>
       <p style="color:#6b7280;margin:4px 0 0;font-size:12px;">${timestamp}</p>
     </div>
-    <div style="background:#ffffff;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+    <div style="background:#ffffff;padding:28px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;">
       <table style="width:100%;border-collapse:collapse;">
         ${rows.filter(([, v]) => v && v !== "Not provided").map(([label, value], i) => `
-          <tr style="background:${i % 2 === 0 ? "#f9fafb" : "#ffffff"};">
+          <tr style="background:${i % 2 === 0 ? "#FBFDF4" : "#ffffff"};">
             <td style="padding:9px 12px;font-size:13px;color:#6b7280;width:35%;">${label}</td>
             <td style="padding:9px 12px;font-size:13px;font-weight:bold;">${value}</td>
           </tr>
@@ -201,46 +199,43 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
     <p style="color:#374151;font-size:14px;margin:20px 0 14px;">Ready to go ahead? Use the buttons below:</p>
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:10px;">
       <tr>
-        <td align="center" bgcolor="#5A8F1C" style="border-radius:8px;padding:0;">
+        <td align="center" bgcolor="#F58A1F" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
           <a href="${acceptUrl}" style="display:block;padding:16px 24px;color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">&#10003; Accept Quote</a>
         </td>
       </tr>
     </table>
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:24px;">
       <tr>
-        <td align="center" bgcolor="#e5e7eb" style="border-radius:8px;padding:0;">
-          <a href="${helpUrl}" style="display:block;padding:16px 24px;color:#1b2d6e;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">? Need Help</a>
+        <td align="center" bgcolor="#ffffff" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
+          <a href="${helpUrl}" style="display:block;padding:16px 24px;color:#1E2328;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">? Need Help</a>
         </td>
       </tr>
     </table>` : `
     <p style="color:#374151;font-size:14px;margin:20px 0 14px;">To confirm your booking, call us:</p>
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:24px;">
       <tr>
-        <td align="center" bgcolor="#1b2d6e" style="border-radius:8px;padding:0;">
-          <a href="tel:0433240617" style="display:block;padding:16px 24px;color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">Call 0448 163 783</a>
+        <td align="center" bgcolor="#232B5C" style="border-radius:8px;padding:0;">
+          <a href="tel:0448163783" style="display:block;padding:16px 24px;color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">Call 0448 163 783</a>
         </td>
       </tr>
     </table>`;
 
   const html = `
-  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;">
-    <div style="background:#1b2d6e;padding:28px 32px;border-radius:10px 10px 0 0;">
-      <img src="${BASE_URL}/logo.png" alt="Hire a Pestie" style="height:48px;max-width:200px;object-fit:contain;display:block;margin-bottom:8px;" />
-      <p style="color:#a0b8d8;margin:0;font-size:13px;">Your Pest Inspection & Control Partner</p>
-    </div>
-    <div style="background:#ffffff;padding:32px;border:1px solid #e5e7eb;border-top:none;">
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
+    ${emailHeader(`Your Pest Inspection & Control Partner`)}
+    <div style="background:#ffffff;padding:32px;border:1px solid #DCEEB5;border-top:none;">
       <p style="font-size:16px;margin:0 0 16px;">Hi ${firstName},</p>
       <p style="color:#374151;line-height:1.6;margin:0 0 20px;">
         Great news! We've reviewed your job details and prepared your <strong>final confirmed quote</strong>. Please find your PDF attached.
       </p>
       ${actionButtons}
       <div style="background:#5A8F1C;border-radius:10px;padding:24px;text-align:center;margin:20px 0;">
-        <p style="color:#a5d6a7;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Final Quote</p>
+        <p style="color:#8CC63F;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Final Quote</p>
         <p style="color:#ffffff;font-size:36px;font-weight:bold;margin:0 0 6px;">$${finalAmount.toLocaleString()}</p>
-        <p style="color:#a5d6a7;font-size:12px;margin:0;">Fixed price · No hidden costs</p>
+        <p style="color:#8CC63F;font-size:12px;margin:0;">Fixed price · No hidden costs</p>
       </div>
     </div>
-    <div style="background:#f9fafb;padding:20px 32px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;text-align:center;">
+    <div style="background:#FBFDF4;padding:20px 32px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;text-align:center;">
       <p style="color:#9ca3af;font-size:11px;margin:0;">Hire a Pestie · Melbourne · Geelong · Bendigo · Ballarat</p>
       <p style="color:#9ca3af;font-size:11px;margin:4px 0 0;">info@hireapestie.com.au · 0448 163 783</p>
     </div>
@@ -254,7 +249,7 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
     attachments: [{
       filename: `HireAPestie-FinalQuote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
       content: pdfBuffer,
-    }],
+    }, logoAttachment()],
   });
 }
 
@@ -265,12 +260,12 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
-  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;">
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
     <div style="background:#5A8F1C;padding:20px 28px;border-radius:10px 10px 0 0;">
       <h2 style="color:#ffffff;margin:0;font-size:18px;">✓ Quote Accepted!</h2>
-      <p style="color:#a5d6a7;margin:4px 0 0;font-size:12px;">${timestamp}</p>
+      <p style="color:#8CC63F;margin:4px 0 0;font-size:12px;">${timestamp}</p>
     </div>
-    <div style="background:#ffffff;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+    <div style="background:#ffffff;padding:28px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;">
       <p style="color:#374151;margin:0 0 20px;font-size:14px;">
         <strong>${lead.name ?? "A customer"}</strong> has accepted their quote. Here are their details:
       </p>
@@ -284,9 +279,9 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
           ["Address",  address],
           ["Suburb",   lead.suburb ? `${lead.suburb}${lead.postcode ? " " + lead.postcode : ""}` : lead.postcode],
         ].filter(([, v]) => v && v !== "Not provided").map(([label, value], i) => `
-          <tr style="background:${i % 2 === 0 ? "#f0fdf4" : "#ffffff"};">
+          <tr style="background:${i % 2 === 0 ? "#F3F9E6" : "#ffffff"};">
             <td style="padding:10px 12px;font-size:13px;color:#6b7280;width:35%;">${label}</td>
-            <td style="padding:10px 12px;font-size:13px;font-weight:bold;color:#1a1a2e;">${value}</td>
+            <td style="padding:10px 12px;font-size:13px;font-weight:bold;color:#1E2328;">${value}</td>
           </tr>
         `).join("")}
       </table>
@@ -308,12 +303,12 @@ export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?:
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
-  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;">
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
     <div style="background:#b45309;padding:20px 28px;border-radius:10px 10px 0 0;">
       <h2 style="color:#ffffff;margin:0;font-size:18px;">? Customer Needs Help</h2>
-      <p style="color:#fde68a;margin:4px 0 0;font-size:12px;">${timestamp}</p>
+      <p style="color:#F9C98A;margin:4px 0 0;font-size:12px;">${timestamp}</p>
     </div>
-    <div style="background:#ffffff;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+    <div style="background:#ffffff;padding:28px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;">
       <p style="color:#374151;margin:0 0 20px;font-size:14px;">
         <strong>${lead.name ?? "A customer"}</strong> clicked "Need Help" on their final quote. Please follow up with them.
       </p>
@@ -325,9 +320,9 @@ export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?:
           ["Service", lead.service],
           ["Quote",   lead.finalQuote ? `$${lead.finalQuote.toLocaleString()}` : "—"],
         ].filter(([, v]) => v && v !== "Not provided").map(([label, value], i) => `
-          <tr style="background:${i % 2 === 0 ? "#fffbeb" : "#ffffff"};">
+          <tr style="background:${i % 2 === 0 ? "#FFF4E5" : "#ffffff"};">
             <td style="padding:10px 12px;font-size:13px;color:#6b7280;width:35%;">${label}</td>
-            <td style="padding:10px 12px;font-size:13px;font-weight:bold;color:#1a1a2e;">${value}</td>
+            <td style="padding:10px 12px;font-size:13px;font-weight:bold;color:#1E2328;">${value}</td>
           </tr>
         `).join("")}
       </table>
@@ -363,20 +358,20 @@ export async function sendEarlyLeadEmail(contact: {
   ].filter(([, v]) => v && v !== "Not provided");
 
   const html = `
-  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e;">
-    <div style="background:#7c3aed;padding:20px 28px;border-radius:10px 10px 0 0;">
+  <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1E2328;">
+    <div style="background:#5A8F1C;padding:20px 28px;border-radius:10px 10px 0 0;">
       <h2 style="color:#ffffff;margin:0;font-size:18px;">🔔 New Lead Started</h2>
-      <p style="color:#ddd6fe;margin:4px 0 0;font-size:12px;">${timestamp}</p>
+      <p style="color:#DCEEB5;margin:4px 0 0;font-size:12px;">${timestamp}</p>
     </div>
-    <div style="background:#ffffff;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+    <div style="background:#ffffff;padding:28px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;">
       <p style="color:#374151;margin:0 0 16px;font-size:14px;">
         A customer just entered their contact details and is choosing a service. Follow up now if they don't complete the quote.
       </p>
       <table style="width:100%;border-collapse:collapse;">
         ${rows.map(([label, value], i) => `
-          <tr style="background:${i % 2 === 0 ? "#f5f3ff" : "#ffffff"};">
+          <tr style="background:${i % 2 === 0 ? "#F3F9E6" : "#ffffff"};">
             <td style="padding:9px 12px;font-size:13px;color:#6b7280;width:35%;">${label}</td>
-            <td style="padding:9px 12px;font-size:13px;font-weight:bold;color:#1a1a2e;">${value}</td>
+            <td style="padding:9px 12px;font-size:13px;font-weight:bold;color:#1E2328;">${value}</td>
           </tr>
         `).join("")}
       </table>
@@ -412,7 +407,7 @@ export async function sendQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, leadId?
       to: lead.email,
       subject: `Your Hire a Pestie Quote — ${lead.service}`,
       html: buildCustomerHtml(lead, estimate, leadId),
-      attachments: [attachment],
+      attachments: [attachment, logoAttachment()],
     }));
   }
 
@@ -421,7 +416,7 @@ export async function sendQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, leadId?
     to: BUSINESS_EMAIL,
     subject: `New Lead: ${lead.name ?? "Unknown"} — ${lead.service}`,
     html: buildBusinessHtml(lead, estimate),
-    attachments: [attachment],
+    attachments: [attachment, logoAttachment()],
   }));
 
   await Promise.all(sends);

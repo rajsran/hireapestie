@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 pt-20">
+    <div className="min-h-screen bg-[#FBFDF4] flex items-center justify-center px-4 pt-20">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 w-full max-w-sm">
         <div className="flex justify-center mb-6">
           <Image src="/logo.png" alt="Hire a Pestie" width={140} height={42} className="h-10 w-auto object-contain" />
