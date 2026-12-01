@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Phone, Star, Bug, Search, Home, Building2, HardHat, Leaf, Clock, MapPin, FileText, Wrench, ShieldCheck } from "lucide-react";
 import QuoteChat from "@/components/QuoteChat";
 
@@ -25,6 +25,19 @@ const testimonials = [
 export default function HomeClient() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const heroCtaRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = heroCtaRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setShowStickyBar(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <>
@@ -88,6 +101,7 @@ export default function HomeClient() {
 
           {/* Primary CTA */}
           <button
+            ref={heroCtaRef}
             onClick={() => setIsChatOpen(true)}
             className="btn-pulse relative flex items-center justify-center gap-2.5 w-full md:max-w-sm py-4 md:py-5 bg-gradient-to-b from-accent-400 to-accent-600 text-white font-bold rounded-full active:scale-[0.98] transition-all duration-200 text-base md:text-lg mb-3 overflow-hidden group "
           >
@@ -315,8 +329,8 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* Mobile sticky action bar */}
-      {!isChatOpen && (
+      {/* Mobile sticky action bar — only after the hero CTA has scrolled out of view */}
+      {!isChatOpen && showStickyBar && (
         <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-4 border-violet-400 px-3 py-2.5 flex gap-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <a href="tel:0448163783" className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full border-2 border-ink-900 font-bold text-sm text-ink-900 bg-white">
             <Phone className="w-4 h-4" /> Call Now
@@ -326,7 +340,7 @@ export default function HomeClient() {
           </button>
         </div>
       )}
-      <div className="md:hidden h-20" aria-hidden />
+      {showStickyBar && <div className="md:hidden h-20" aria-hidden />}
 
       {/* AI Quote Chat Modal */}
       <QuoteChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
