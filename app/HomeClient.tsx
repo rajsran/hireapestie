@@ -22,6 +22,8 @@ const testimonials = [
   { name: "David Brad",     text: "Amazing services and always on time. They are so straightforward and go above and beyond..." },
 ];
 
+const HERO_VIDEO = { src: "/herovideo.mp4", poster: "/hero.jpeg", alt: "Hire a Pestie in action" };
+
 const STATIC_HERO = [
   { src: "/hero.jpeg", alt: "Hire a Pestie technician outside a Melbourne home" },
   { src: "/logo.png",  alt: "Hire-a-Pestie logo" },
@@ -33,11 +35,15 @@ function heroSrc(url: string) {
     : url;
 }
 
+function isVideoSrc(src: string) {
+  return /\.(mp4|webm|mov)$/i.test(src);
+}
+
 export default function HomeClient() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
   const [heroAnimate, setHeroAnimate] = useState(true);
-  const [heroImages, setHeroImages] = useState(STATIC_HERO);
+  const [heroImages, setHeroImages] = useState<{ src: string; alt: string }[]>([HERO_VIDEO, ...STATIC_HERO]);
 
   // A copy of the first slide sits at the end so the loop always slides right-to-left
   const heroSlides = heroImages.length > 1 ? [...heroImages, heroImages[0]] : heroImages;
@@ -54,7 +60,7 @@ export default function HomeClient() {
       .then(r => r.json())
       .then(({ urls }: { urls: string[] }) => {
         if (urls.length > 0) {
-          setHeroImages(urls.map((src, i) => ({ src: heroSrc(src), alt: `Hire a Pestie hero ${i + 1}` })));
+          setHeroImages([HERO_VIDEO, ...urls.map((src, i) => ({ src: heroSrc(src), alt: `Hire a Pestie hero ${i + 1}` }))]);
           setHeroSlide(0);
         }
       })
@@ -98,16 +104,31 @@ export default function HomeClient() {
             >
               {heroSlides.map((img, i) => {
                 const isLogo = img.src.includes('logo');
+                const isVideo = isVideoSrc(img.src);
                 return (
                   <div key={`${img.src}-${i}`} className={`relative flex-none w-full h-full ${isLogo ? 'bg-white' : ''}`}>
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      fill
-                      className={isLogo ? 'object-contain p-8 md:p-14' : 'object-cover object-center'}
-                      priority={i === 0}
-                      unoptimized={img.src.startsWith('/api/image')}
-                    />
+                    {isVideo ? (
+                      <video
+                        src={img.src}
+                        poster="/hero.jpeg"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        aria-label={img.alt}
+                        className="absolute inset-0 w-full h-full object-cover object-center"
+                      />
+                    ) : (
+                      <Image
+                        src={img.src}
+                        alt={img.alt}
+                        fill
+                        className={isLogo ? 'object-contain p-8 md:p-14' : 'object-cover object-center'}
+                        priority={i === 0}
+                        unoptimized={img.src.startsWith('/api/image')}
+                      />
+                    )}
                   </div>
                 );
               })}
