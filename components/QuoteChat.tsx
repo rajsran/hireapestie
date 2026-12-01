@@ -454,27 +454,27 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
             {/* ══ STEP 3a: Pest Control Residential property details ══ */}
             {st.step === 3 && isPestControl && isResidential && (
-              <div className="px-4 pt-5 pb-4 space-y-5">
+              <div className="px-4 pt-3 pb-4 space-y-3">
                 <div>
-                  <h3 className="font-display font-black text-[1.2rem] text-ink-900 mb-1">Your property</h3>
+                  <h3 className="font-display font-black text-[1.2rem] text-ink-900 leading-tight">Your property</h3>
                   <p className="text-ink-400 text-xs">Residential · General Pest Control</p>
                 </div>
 
                 {/* Storey type */}
                 <div>
-                  <p className="text-xs font-semibold text-ink-500 mb-2">Property type</p>
-                  <div className="grid grid-cols-2 gap-3">
+                  <p className="text-xs font-semibold text-ink-500 mb-1.5">Property type</p>
+                  <div className="grid grid-cols-2 gap-2">
                     {CONFIG.storeyTypes.map(st2 => (
                       <button
                         key={st2.id}
                         onClick={() => up({ storeyType: st2.id })}
-                        className={`flex flex-col items-center gap-2 py-5 rounded-2xl border-2 text-center transition-all active:scale-[0.98] ${
+                        className={`flex flex-col items-center gap-1 py-3 rounded-2xl border-2 text-center transition-all active:scale-[0.98] ${
                           st.storeyType === st2.id
                             ? "bg-lime-50 border-lime-500"
                             : "bg-white border-gray-200 hover:border-lime-300"
                         }`}
                       >
-                        <span className="text-3xl">{st2.emoji}</span>
+                        <span className="text-2xl">{st2.emoji}</span>
                         <span className="font-semibold text-sm text-ink-900">{st2.label}</span>
                       </button>
                     ))}
@@ -483,7 +483,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
                 {/* Bedrooms */}
                 <div>
-                  <p className="text-xs font-semibold text-ink-500 mb-2">Bedrooms</p>
+                  <p className="text-xs font-semibold text-ink-500 mb-1.5">Bedrooms</p>
                   <div className="grid grid-cols-5 gap-1.5">
                     {CONFIG.bedroomOptionsNew.map(b => {
                       const sel = st.bedrooms === b;
@@ -512,7 +512,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
                 {/* Land size */}
                 <div>
-                  <p className="text-xs font-semibold text-ink-500 mb-2">Land size</p>
+                  <p className="text-xs font-semibold text-ink-500 mb-1.5">Land size</p>
                   <div className="flex flex-col gap-1.5">
                     {CONFIG.landOptions.map(lo => {
                       const sel = st.landSize === lo.id;
