@@ -24,15 +24,18 @@ const testimonials = [
 
 export default function HomeClient() {
   const [isChatOpen, setIsChatOpen] = useState(false);
-
+  const [videoReady, setVideoReady] = useState(false);
 
   return (
     <>
       {/* Hero */}
       <section className="bg-dots pt-14 md:flex md:flex-row md:h-screen md:overflow-hidden">
 
-          {/* Hero video */}
-          <div className="relative w-full h-56 mb-7 select-none overflow-hidden md:w-1/2 md:h-full md:mb-0 md:order-2">
+          {/* Hero video — poster is /hero.jpeg so if the video is slow or fails to load, the photo stays visible */}
+          <div
+            className="relative w-full h-56 mb-7 select-none overflow-hidden md:w-1/2 md:h-full md:mb-0 md:order-2 bg-cover bg-center"
+            style={{ backgroundImage: "url(/hero.jpeg)" }}
+          >
             <video
               src="/herovideo.mp4"
               poster="/hero.jpeg"
@@ -40,9 +43,13 @@ export default function HomeClient() {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               aria-label="Hire a Pestie in action"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              onPlaying={() => setVideoReady(true)}
+              onError={() => setVideoReady(false)}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${videoReady ? "opacity-100" : "opacity-0"}`}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
           </div>
