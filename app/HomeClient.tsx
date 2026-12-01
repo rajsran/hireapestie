@@ -14,19 +14,35 @@ const services = [
   { Icon: Bug,       title: "Pests",                         desc: "From bed bugs to rodents, mosquitoes and beyond — tailored solutions for every pest problem."    },
 ];
 
+// Real Google reviews for Hire A Pestie — copied verbatim from the business's Google listing.
 const testimonials = [
-  { name: "Shivansh Gupta", text: "So professional and friendly. I am definitely getting back to them for any problem." },
-  { name: "Ramneek Singh",  text: "I have been taking their advice even before this started and they have been accurate." },
-  { name: "Lina Ashar",     text: "Great Team and professional service." },
-  { name: "Kartik Singh",   text: "They are so quick in responding and reasonable with prices." },
-  { name: "David Brad",     text: "Amazing services and always on time. They are so straightforward and go above and beyond..." },
+  {
+    name: "Neelesh Sindhu",
+    when: "2 months ago",
+    text: "did pest treatment and bird spikes. awesome service, very reasonable pricing. they are doing treatment from last 2 years and no complaints at all. highly recommendable",
+  },
+  {
+    name: "Sindeshni Singh",
+    when: "2 months ago",
+    text: "Had a dead rat in my roof and called him nearly his closing time and he still came after his work hours to help, he is really friendly and gets the job done. Would recommend 100%. He is really affordable too.",
+  },
 ];
 
 export default function HomeClient() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [googleReview, setGoogleReview] = useState<{ rating: number; userRatingCount: number; googleMapsUri?: string | null }>({ rating: 5.0, userRatingCount: 98 });
   const heroCtaRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    fetch("/api/reviews")
+      .then(r => r.json())
+      .then(d => {
+        if (typeof d?.rating === "number") setGoogleReview({ rating: d.rating, userRatingCount: d.userRatingCount, googleMapsUri: d.googleMapsUri });
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const el = heroCtaRef.current;
@@ -88,16 +104,30 @@ export default function HomeClient() {
             &ldquo;Party-Pooping Pests, Be Gone!&rdquo; guarantee.
           </p>
 
-          {/* Rating */}
-          <div className="flex items-center justify-center md:justify-start gap-2 mb-6">
+          {/* Google rating */}
+          <a
+            href={googleReview.googleMapsUri || "https://www.google.com/search?q=Hire+A+Pestie"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-full shadow-sm hover:border-gray-300 transition-colors mb-6"
+          >
+            <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden>
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.44c-.28 1.48-1.12 2.73-2.39 3.58v2.98h3.86c2.26-2.08 3.58-5.15 3.58-8.8z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.92l-3.86-2.98c-1.07.72-2.45 1.15-4.09 1.15-3.14 0-5.81-2.12-6.76-4.98H1.26v3.12C3.24 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.24 14.27c-.24-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.61H1.26C.46 8.21 0 10.06 0 12s.46 3.79 1.26 5.39l3.98-3.12z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.7 1.26 6.61l3.98 3.12C6.19 6.87 8.86 4.75 12 4.75z"/>
+            </svg>
+            <span className="font-bold text-ink-900 text-sm">{googleReview.rating.toFixed(1)}</span>
             <div className="flex items-center gap-0.5">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                <Star
+                  key={i}
+                  className={`w-3.5 h-3.5 ${i < Math.round(googleReview.rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300 fill-gray-300"}`}
+                />
               ))}
             </div>
-            <span className="text-ink-600 text-sm font-semibold">Trusted Local Pest Experts</span>
-            <span className="text-ink-300 text-sm">· Verified Reviews</span>
-          </div>
+            <span className="text-ink-500 text-xs">({googleReview.userRatingCount})</span>
+          </a>
 
           {/* Primary CTA */}
           <button
@@ -284,19 +314,36 @@ export default function HomeClient() {
         {/* Scrolls right-to-left; the list is doubled so the loop is seamless. Hover to pause. */}
         <div className="marquee overflow-hidden py-3">
           <div className="marquee-track flex w-max">
-            {[...testimonials, ...testimonials].map((t, idx) => (
-              <figure
-                key={`${t.name}-${idx}`}
-                aria-hidden={idx >= testimonials.length}
-                className="w-[18.5rem] md:w-80 flex-none mr-5 bg-white border-2 border-ink-900 shadow-card rounded-2xl p-5"
-              >
-                <div className="flex gap-0.5 mb-3">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 text-accent-500 fill-accent-500" />)}
-                </div>
-                <blockquote className="text-ink-700 text-sm leading-relaxed mb-3">&ldquo;{t.text}&rdquo;</blockquote>
-                <figcaption className="font-bold text-ink-900 text-sm">{t.name}</figcaption>
-              </figure>
-            ))}
+            {[...testimonials, ...testimonials].map((t, idx) => {
+              const initial = t.name.charAt(0).toUpperCase();
+              return (
+                <figure
+                  key={`${t.name}-${idx}`}
+                  aria-hidden={idx >= testimonials.length}
+                  className="w-[18.5rem] md:w-80 flex-none mr-5 bg-white border-2 border-ink-900 shadow-card rounded-2xl p-5 relative"
+                >
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 absolute top-4 right-4" aria-label="Google review">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.44c-.28 1.48-1.12 2.73-2.39 3.58v2.98h3.86c2.26-2.08 3.58-5.15 3.58-8.8z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.92l-3.86-2.98c-1.07.72-2.45 1.15-4.09 1.15-3.14 0-5.81-2.12-6.76-4.98H1.26v3.12C3.24 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.24 14.27c-.24-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.61H1.26C.46 8.21 0 10.06 0 12s.46 3.79 1.26 5.39l3.98-3.12z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.7 1.26 6.61l3.98 3.12C6.19 6.87 8.86 4.75 12 4.75z"/>
+                  </svg>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 rounded-full bg-violet-100 border-2 border-ink-900 flex items-center justify-center font-bold text-violet-700 text-sm shrink-0">
+                      {initial}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-ink-900 text-sm truncate">{t.name}</p>
+                      <p className="text-ink-400 text-xs">{t.when}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-0.5 mb-2">
+                    {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />)}
+                  </div>
+                  <blockquote className="text-ink-700 text-sm leading-relaxed">&ldquo;{t.text}&rdquo;</blockquote>
+                </figure>
+              );
+            })}
           </div>
         </div>
       </section>
