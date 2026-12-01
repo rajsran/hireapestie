@@ -110,15 +110,18 @@ const fmtGst = (n: number) => `$${(n * 1.1).toFixed(0)} inc. GST`;
 // ─── Navigation helpers ───────────────────────────────────────────────────────
 function nextStep(st: St): number {
   const isPest = st.serviceId === "general-pest";
-  if (st.step === 1) return isPest ? 2 : 3;
+  const isCustom = CONFIG.customServices.includes(st.serviceId);
+  if (st.step === 1) return isPest ? 2 : isCustom ? 4 : 3;
   if (st.step === 2) return st.customerType === "residential" ? 3 : 4;
   return st.step + 1;
 }
 
 function prevStep(st: St): number {
   const isPest = st.serviceId === "general-pest";
+  const isCustom = CONFIG.customServices.includes(st.serviceId);
   if (st.step === 2) return 1;
   if (st.step === 3) return isPest ? 2 : 1;
+  if (st.step === 4 && !isPest && isCustom) return 1;
   if (st.step === 4 && isPest && st.customerType === "commercial") return 2;
   return st.step - 1;
 }
@@ -126,7 +129,13 @@ function prevStep(st: St): number {
 function getDisplayStep(st: St): { display: number; total: number } {
   const isPest = st.serviceId === "general-pest";
   const isRes  = st.customerType === "residential";
+  const isCustom = CONFIG.customServices.includes(st.serviceId);
   if (!isPest) {
+    if (isCustom) {
+      // seq: 1 4 5
+      const map: Record<number, number> = { 1: 1, 4: 2, 5: 3 };
+      return { display: map[st.step] ?? st.step, total: 3 };
+    }
     // seq: 1 3 4 5
     const map: Record<number, number> = { 1: 1, 3: 2, 4: 3, 5: 4 };
     return { display: map[st.step] ?? st.step, total: 4 };
