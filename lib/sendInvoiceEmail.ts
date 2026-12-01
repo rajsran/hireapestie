@@ -61,7 +61,7 @@ export async function sendInvoiceEmail(invoice: InvoiceData, pdfBuffer: Buffer):
       </p>
     </div>
     <div style="background:#FBFDF4;padding:20px 32px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;text-align:center;">
-      <p style="color:#9ca3af;font-size:11px;margin:0;">Hire a Pestie · ABN 27 700 387 079 · Melbourne VIC</p>
+      <p style="color:#9ca3af;font-size:11px;margin:0;">Hire a Pestie · ABN 33 656 465 262 · Melbourne VIC</p>
       <p style="color:#9ca3af;font-size:11px;margin:4px 0 0;">info@hireapestie.com.au · 0448 163 783</p>
     </div>
   </div>`;

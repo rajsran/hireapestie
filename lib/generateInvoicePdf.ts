@@ -3,7 +3,7 @@ import React from "react";
 import path from "path";
 import fs from "fs";
 
-const COMPANY_ABN = "27 700 387 079";
+const COMPANY_ABN = "33 656 465 262";
 const LOGO_PATH = { data: fs.readFileSync(path.join(process.cwd(), "public", "logo.png")), format: "png" as const };
 
 const styles = StyleSheet.create({
