@@ -26,6 +26,26 @@ const testimonials = [
     when: "2 months ago",
     text: "Had a dead rat in my roof and called him nearly his closing time and he still came after his work hours to help, he is really friendly and gets the job done. Would recommend 100%. He is really affordable too.",
   },
+  {
+    name: "Zeny Villabito",
+    when: "a month ago",
+    text: "I have used HIRE A PESTIE (Rubal) twice now. Highly recommended for excellent and effective service. I wouldn't think twice calling them again in the future.",
+  },
+  {
+    name: "manisha singh",
+    when: "2 months ago",
+    text: "I recently hired Hire A Pestie for pest control at my home, and I am thoroughly impressed. From the very first contact, their communication was prompt and clear. The technician arrived right on time, was extremely friendly, and took the time to thoroughly inspect the property and explain the targeted treatment plan without rushing. What I appreciated most was their honesty and straightforward, competitive pricing — no hidden fees or unnecessary upselling, just practical solutions that actually work. The results were immediate, and it's a huge relief to have a pest-free home again with total peace of mind. If you need reliable, expert pest management in Melbourne, I cannot recommend Hire A Pestie enough!",
+  },
+  {
+    name: "Linda Kurucu",
+    when: "11 months ago",
+    text: "This is the 2nd time getting Rubal out to spray around our house. The first time he sprayed we had great results — it lasted nearly a year which is fantastic! And we haven't seen any bugs or spiders in the house until just recently. Rubal is very professional, prompt and efficient. We will definitely be getting him to come back out again next year.",
+  },
+  {
+    name: "Dallin Cheyney",
+    when: "9 months ago",
+    text: "I have used Hire A Pestie twice now, and I couldn't recommend Rubal enough. He is friendly, professional, and will take the time to explain everything to you, so you feel comfortable. If you've got pest issues, Rubal is the man you want to call to get it sorted out.",
+  },
 ];
 
 export default function HomeClient() {
