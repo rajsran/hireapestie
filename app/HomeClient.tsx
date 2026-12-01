@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Phone, Star, Bug, Search, Home, Building2, HardHat, Leaf, Clock, MapPin, FileText, Wrench, ShieldCheck } from "lucide-react";
 import QuoteChat from "@/components/QuoteChat";
 
@@ -22,70 +22,8 @@ const testimonials = [
   { name: "David Brad",     text: "Amazing services and always on time. They are so straightforward and go above and beyond..." },
 ];
 
-const HERO_VIDEO = { src: "/herovideo.mp4", poster: "/hero.jpeg", alt: "Hire a Pestie in action" };
-
-const STATIC_HERO = [
-  { src: "/hero.jpeg", alt: "Hire a Pestie technician outside a Melbourne home" },
-  { src: "/logo.png",  alt: "Hire-a-Pestie logo" },
-];
-
-function heroSrc(url: string) {
-  return url.includes('.private.blob.vercel-storage.com')
-    ? `/api/image?url=${encodeURIComponent(url)}`
-    : url;
-}
-
-function isVideoSrc(src: string) {
-  return /\.(mp4|webm|mov)$/i.test(src);
-}
-
 export default function HomeClient() {
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [heroSlide, setHeroSlide] = useState(0);
-  const [heroAnimate, setHeroAnimate] = useState(true);
-  const [heroImages, setHeroImages] = useState<{ src: string; alt: string }[]>([HERO_VIDEO, ...STATIC_HERO]);
-
-  // A copy of the first slide sits at the end so the loop always slides right-to-left
-  const heroSlides = heroImages.length > 1 ? [...heroImages, heroImages[0]] : heroImages;
-  const activeHero = heroSlide % heroImages.length;
-
-  function goToHeroSlide(i: number) {
-    setHeroAnimate(true);
-    setHeroSlide(i);
-  }
-
-  // Load admin-uploaded hero images, fall back to static if none
-  useEffect(() => {
-    fetch('/api/hero')
-      .then(r => r.json())
-      .then(({ urls }: { urls: string[] }) => {
-        if (urls.length > 0) {
-          setHeroImages([HERO_VIDEO, ...urls.map((src, i) => ({ src: heroSrc(src), alt: `Hire a Pestie hero ${i + 1}` }))]);
-          setHeroSlide(0);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  // Auto-advance every 4 s (always forwards: right-to-left)
-  useEffect(() => {
-    if (heroImages.length < 2) return;
-    const t = setInterval(() => {
-      setHeroAnimate(true);
-      setHeroSlide((s) => Math.min(s + 1, heroImages.length));
-    }, 4000);
-    return () => clearInterval(t);
-  }, [heroImages.length]);
-
-  // After sliding onto the cloned first slide, snap back to the real first slide (no animation)
-  useEffect(() => {
-    if (heroSlide < heroImages.length) return;
-    const t = setTimeout(() => {
-      setHeroAnimate(false);
-      setHeroSlide(0);
-    }, 750);
-    return () => clearTimeout(t);
-  }, [heroSlide, heroImages.length]);
 
 
   return (
@@ -93,65 +31,20 @@ export default function HomeClient() {
       {/* Hero */}
       <section className="bg-dots pt-14 md:flex md:flex-row md:h-screen md:overflow-hidden">
 
-          {/* Hero image slider — slides right-to-left, loops seamlessly */}
+          {/* Hero video */}
           <div className="relative w-full h-56 mb-7 select-none overflow-hidden md:w-1/2 md:h-full md:mb-0 md:order-2">
-            <div
-              className="flex w-full h-full"
-              style={{
-                transform: `translateX(-${heroSlide * 100}%)`,
-                transition: heroAnimate ? 'transform 700ms cubic-bezier(0.65, 0, 0.35, 1)' : 'none',
-              }}
-            >
-              {heroSlides.map((img, i) => {
-                const isLogo = img.src.includes('logo');
-                const isVideo = isVideoSrc(img.src);
-                return (
-                  <div key={`${img.src}-${i}`} className={`relative flex-none w-full h-full ${isLogo ? 'bg-white' : ''}`}>
-                    {isVideo ? (
-                      <video
-                        src={img.src}
-                        poster="/hero.jpeg"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        aria-label={img.alt}
-                        className="absolute inset-0 w-full h-full object-cover object-center"
-                      />
-                    ) : (
-                      <Image
-                        src={img.src}
-                        alt={img.alt}
-                        fill
-                        className={isLogo ? 'object-contain p-8 md:p-14' : 'object-cover object-center'}
-                        priority={i === 0}
-                        unoptimized={img.src.startsWith('/api/image')}
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Overlay (photo slides only — keeps the logo slide clean white) */}
-            {!heroImages[activeHero]?.src.includes('logo') && (
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-            )}
-
-            {/* Dot indicators */}
-            {heroImages.length > 1 && (
-              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 pointer-events-auto">
-                {heroImages.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => goToHeroSlide(i)}
-                    aria-label={`Show slide ${i + 1}`}
-                    className={`rounded-full border border-ink-900/40 transition-all duration-300 ${i === activeHero ? "w-5 h-2 bg-accent-500" : "w-2 h-2 bg-white/90"}`}
-                  />
-                ))}
-              </div>
-            )}
+            <video
+              src="/herovideo.mp4"
+              poster="/hero.jpeg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Hire a Pestie in action"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
           </div>
 
         <div className="px-5 pb-10 flex flex-col items-center text-center md:w-1/2 md:order-1 md:items-start md:text-left md:px-16 md:justify-center md:overflow-y-auto">
