@@ -436,7 +436,10 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                   {CONFIG.customerTypes.map(ct => (
                     <button
                       key={ct.id}
-                      onClick={() => up({ customerType: ct.id })}
+                      onClick={() => {
+                        up({ customerType: ct.id });
+                        go(nextStep({ ...st, customerType: ct.id, step: 2 }));
+                      }}
                       className={`flex flex-col items-center gap-2 py-6 rounded-2xl border-2 text-center transition-all active:scale-[0.98] ${
                         st.customerType === ct.id
                           ? "bg-lime-50 border-lime-500"
