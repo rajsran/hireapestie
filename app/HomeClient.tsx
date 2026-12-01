@@ -46,6 +46,21 @@ const testimonials = [
     when: "9 months ago",
     text: "I have used Hire A Pestie twice now, and I couldn't recommend Rubal enough. He is friendly, professional, and will take the time to explain everything to you, so you feel comfortable. If you've got pest issues, Rubal is the man you want to call to get it sorted out.",
   },
+  {
+    name: "Asif Ali",
+    when: "a year ago",
+    text: "Rubal did an amazing job. He explained the whole process clearly, was professional throughout, and handled everything quickly and thoroughly. Very happy with the service and highly recommend him.",
+  },
+  {
+    name: "Dirk Pereira",
+    when: "11 months ago",
+    text: "Rubal is a fountain of knowledge when it comes to pest control. I've hired so many others over the years, but Rubal is by far THE best I've encountered! He is courteous, thorough in explaining every detail, while considering specific requirements e.g. kid and pet safe treatments. He is transparent about his pricing and respectful with decisions. I'd definitely hire him again and would highly recommend his services.",
+  },
+  {
+    name: "rohan c (Rohan)",
+    when: "11 months ago",
+    text: "Rubal was awesome. He explained his services and was very thorough. He didn't race through the job and took care in the house. He was very transparent about the work he was doing and took great care as we have a dog.",
+  },
 ];
 
 export default function HomeClient() {
