@@ -77,7 +77,7 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
 
       <div style="background:#FFF4E5;border:1px solid #F9C98A;border-radius:8px;padding:14px;margin-bottom:24px;">
         <p style="color:#92400e;font-size:12px;line-height:1.6;margin:0;">
-          <strong>Note:</strong> This is a rough estimate only. Final price depends on site conditions, access, soil type, and materials. A free on-site visit gives you a fixed, accurate quote.
+          <strong>Note:</strong> This is a rough estimate only. Final price depends on property size, level of infestation, access, and areas to be treated. A free on-site inspection gives you a fixed, accurate quote.
         </p>
       </div>
 
