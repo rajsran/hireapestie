@@ -11,13 +11,12 @@ const CONFIG = {
     { id: "general-pest",       emoji: "🐛", name: "General Pest Control",      sub: "Cockroaches, ants, spiders, silverfish & more", from: "From $220", popular: true },
     { id: "termite-management", emoji: "🔍", name: "Termite Management",         sub: "Inspection & treatment to protect your home",   from: "From $280" },
     { id: "rodent-control",     emoji: "🐭", name: "Rodent Control",             sub: "Rats & mice — baiting, trapping & exclusion",   from: "From $220"               },
-    { id: "bed-bug",            emoji: "🛏️",  name: "Bed Bug Treatment",          sub: "Chemical treatment — full bedroom inspection",  from: "From $380"               },
     { id: "pre-construction",   emoji: "🏗️",  name: "Pre-Construction Treatment", sub: "Termite barrier before your slab is poured",   from: "Custom quote"            },
     { id: "commercial",         emoji: "🏢", name: "Commercial Pest Control",    sub: "Restaurants, offices, warehouses & more",       from: "Custom quote"            },
   ],
 
   termiteOptions: [
-    { id: "termite-inspection", emoji: "🔍", name: "Termite Inspection", sub: "Thorough inspection with detailed written report", from: "$280 fixed"   },
+    { id: "termite-inspection", emoji: "🔍", name: "Termite Inspection", sub: "Thorough inspection with detailed written report", from: "From $280"    },
     { id: "termite-treatment",  emoji: "🐜", name: "Termite Treatment",  sub: "Treat and protect your home from active termites", from: "Custom quote" },
   ],
 
@@ -49,7 +48,7 @@ const CONFIG = {
     "bed-bug":            { "1–2": 380, "3": 480 },
   } as Record<string, number | Record<string, number>>,
 
-  customServices:   ["termite-treatment", "pre-construction", "commercial"],
+  customServices:   ["termite-treatment", "pre-construction", "commercial", "rodent-control"],
   flatRateServices: ["termite-inspection"],
 
   propertyTypes: [
@@ -667,10 +666,10 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                     {isFlatRateSvc && (
                       <div className="bg-lime-50 border border-lime-200 rounded-2xl px-4 py-3 flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-ink-400">Fixed price — no surprises</p>
+                          <p className="text-xs text-ink-400">Starting price</p>
                           <p className="font-bold text-ink-900 text-sm mt-0.5">Includes detailed written report</p>
                         </div>
-                        <span className="font-display font-black text-lime-700 text-2xl">$280</span>
+                        <span className="font-display font-black text-lime-700 text-2xl">From $280</span>
                       </div>
                     )}
                   </>
@@ -836,14 +835,14 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
             {st.step === 6 && (() => {
               const isQuoteCustom = (isPestControl && isCommercial) || isAlwaysCustom || isPestResCustom || isNonPestCustom;
               const priceBig = isFlatRateSvc
-                ? "$280"
+                ? "From $280"
                 : isPestControl && isResidential && pestResInRange
                   ? `${pestRangeExcl(st.storeyType)}`
                   : !isPestControl && nonPestPrice != null
                     ? fmt(nonPestPrice)
                     : null;
               const priceSub = isFlatRateSvc
-                ? "Fixed price · includes written report"
+                ? "Starting price · includes written report"
                 : isPestControl && isResidential && pestResInRange
                   ? `+ GST (${pestRangeIncl(st.storeyType)} inc. GST)`
                   : !isPestControl && nonPestPrice != null
@@ -869,7 +868,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                   {/* Price card */}
                   <div className="mt-5 w-full max-w-xs bg-ink-900 rounded-2xl px-5 py-4 text-center">
                     <p className="text-white/50 text-[10px] uppercase tracking-widest">
-                      {isQuoteCustom ? "Your quote" : isFlatRateSvc ? "Fixed price" : "Estimated price"}
+                      {isQuoteCustom ? "Your quote" : isFlatRateSvc ? "Starting price" : "Estimated price"}
                     </p>
                     {isQuoteCustom ? (
                       <>
