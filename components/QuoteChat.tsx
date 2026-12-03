@@ -51,6 +51,13 @@ const CONFIG = {
   customServices:   ["termite-treatment", "pre-construction", "commercial", "rodent-control"],
   flatRateServices: ["termite-inspection"],
 
+  businessTypes: [
+    { id: "cafe-restaurant", label: "Cafe / Restaurant", emoji: "🍽️" },
+    { id: "office",          label: "Office",            emoji: "🏢" },
+    { id: "warehouse",       label: "Warehouse",         emoji: "🏭" },
+    { id: "other",           label: "Other",             emoji: "✨" },
+  ],
+
   propertyTypes: [
     { id: "house",     label: "House",           emoji: "🏠" },
     { id: "unit",      label: "Unit / Apartment", emoji: "🏢" },
@@ -72,6 +79,7 @@ interface St {
   // non-pest property
   propertyType: string;
   bedroomsOld: string;   // for non-pest bedroom bands
+  businessType: string;  // commercial pest control business category
   name: string; email: string; phone: string; suburb: string; postcode: string; notes: string;
 }
 
@@ -82,7 +90,7 @@ interface PhotoEntry {
 const INIT: St = {
   step: 1,
   serviceId: "", customerType: "", storeyType: "", bedrooms: "", landSize: "",
-  propertyType: "", bedroomsOld: "",
+  propertyType: "", bedroomsOld: "", businessType: "",
   name: "", email: "", phone: "", suburb: "", postcode: "", notes: "",
 };
 
@@ -121,10 +129,16 @@ const fmt = (n: number) => "$" + n.toLocaleString("en-AU");
 const fmtGst = (n: number) => `$${(n * 1.1).toFixed(0)} inc. GST`;
 
 // ─── Navigation helpers ───────────────────────────────────────────────────────
+const isCommercialPest = (id: string) => id === "commercial";
+
 function nextStep(st: St): number {
   const isPest = st.serviceId === "general-pest";
   const isCustom = CONFIG.customServices.includes(st.serviceId);
-  if (st.step === 1) return isPest ? 2 : isCustom ? 4 : 3;
+  if (st.step === 1) {
+    if (isPest) return 2;
+    if (isCommercialPest(st.serviceId)) return 3;
+    return isCustom ? 4 : 3;
+  }
   if (st.step === 2) return st.customerType === "residential" ? 3 : 4;
   return st.step + 1;
 }
@@ -134,6 +148,7 @@ function prevStep(st: St): number {
   const isCustom = CONFIG.customServices.includes(st.serviceId);
   if (st.step === 2) return 1;
   if (st.step === 3) return isPest ? 2 : 1;
+  if (st.step === 4 && isCommercialPest(st.serviceId)) return 3;
   if (st.step === 4 && !isPest && isCustom) return 1;
   if (st.step === 4 && isPest && st.customerType === "commercial") return 2;
   return st.step - 1;
@@ -144,6 +159,11 @@ function getDisplayStep(st: St): { display: number; total: number } {
   const isRes  = st.customerType === "residential";
   const isCustom = CONFIG.customServices.includes(st.serviceId);
   if (!isPest) {
+    if (isCommercialPest(st.serviceId)) {
+      // seq: 1 3 4
+      const map: Record<number, number> = { 1: 1, 3: 2, 4: 3 };
+      return { display: map[st.step] ?? st.step, total: 3 };
+    }
     if (isCustom) {
       // seq: 1 4
       const map: Record<number, number> = { 1: 1, 4: 2 };
@@ -268,11 +288,13 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
   // Can continue checks per step
   const step2CanContinue = !!st.customerType;
   const step3PestCanContinue = !!st.storeyType && !!st.bedrooms && !!st.landSize;
-  const step3NonPestCanContinue = isAlwaysCustom
-    ? true
-    : isFlatRateSvc
-      ? !!st.propertyType
-      : !!st.propertyType && !!st.bedroomsOld;
+  const step3NonPestCanContinue = isCommercialPest(st.serviceId)
+    ? !!st.businessType
+    : isAlwaysCustom
+      ? true
+      : isFlatRateSvc
+        ? !!st.propertyType
+        : !!st.propertyType && !!st.bedroomsOld;
 
   const validateAndSubmit = () => {
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.email.trim());
@@ -295,6 +317,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
     } else if (isPestControl && isCommercial) {
       desc = `${svc?.name} · Commercial`;
     } else {
+      if (isCommercialPest(st.serviceId) && st.businessType) desc += ` · ${st.businessType}`;
       if (st.bedroomsOld) desc += ` · ${st.bedroomsOld} Bed`;
       if (st.propertyType) desc += ` · ${st.propertyType}`;
       finalPrice = isFlatRateSvc ? getNonPestPrice(st.serviceId, "") : (isNonPestCustom ? null : nonPestPrice);
@@ -306,7 +329,8 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
       storeyType:     st.storeyType     || undefined,
       bedrooms:       isPestControl ? st.bedrooms : st.bedroomsOld || undefined,
       landSize:       st.landSize       || undefined,
-      type:           st.propertyType   || undefined,
+      type:           st.propertyType || (isCommercialPest(st.serviceId) ? st.businessType : "") || undefined,
+      businessType:   st.businessType   || undefined,
       estimatedTotal: finalPrice        ?? undefined,
       quoteLineItems: [{
         description: desc,
@@ -391,7 +415,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                   {CONFIG.services.map((s, i) => {
                     const isTermiteParent = s.id === "termite-management";
                     const pickService = (id: string) => {
-                      up({ serviceId: id, customerType: "", storeyType: "", bedrooms: "", landSize: "", propertyType: "", bedroomsOld: "" });
+                      up({ serviceId: id, customerType: "", storeyType: "", bedrooms: "", landSize: "", propertyType: "", bedroomsOld: "", businessType: "" });
                       go(nextStep({ ...st, serviceId: id, step: 1 }));
                     };
                     return (
@@ -597,7 +621,36 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                   <p className="text-ink-400 text-xs">{svc.name}</p>
                 </div>
 
-                {isAlwaysCustom ? (
+                {isAlwaysCustom && isCommercialPest(st.serviceId) ? (
+                  <div>
+                    <p className="text-xs font-semibold text-ink-500 mb-2">
+                      Business type
+                      {stepTouched && !st.businessType && <span className="text-red-500 ml-1">· Required</span>}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {CONFIG.businessTypes.map(bt => (
+                        <button
+                          key={bt.id}
+                          onClick={() => up({ businessType: bt.label })}
+                          className={`flex flex-col items-center gap-1.5 py-4 rounded-2xl border-2 text-center transition-all active:scale-[0.98] ${
+                            st.businessType === bt.label
+                              ? "bg-lime-50 border-lime-500"
+                              : "bg-white border-gray-200 hover:border-lime-300"
+                          }`}
+                        >
+                          <span className="text-2xl">{bt.emoji}</span>
+                          <span className="text-xs font-semibold text-ink-900 leading-tight px-1">{bt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-4 bg-lime-50 border border-lime-200 rounded-2xl p-4 text-center">
+                      <p className="font-bold text-ink-900 text-xs mb-1">Free On-Site Quote</p>
+                      <p className="text-ink-400 text-[11px] leading-relaxed">
+                        Every commercial job is different — we&apos;ll visit and provide a detailed fixed-price quote, no obligation.
+                      </p>
+                    </div>
+                  </div>
+                ) : isAlwaysCustom ? (
                   <div className="bg-lime-50 border-2 border-lime-200 rounded-2xl p-6 text-center">
                     <div className="text-4xl mb-3">{svc.emoji}</div>
                     <p className="font-bold text-ink-900 text-sm mb-2">Free On-Site Quote</p>

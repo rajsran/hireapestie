@@ -8,6 +8,7 @@ export interface QuoteLead {
   // Pest control fields
   bedrooms?: string;        // "1–2" | "3–4" | "5–6" | "7+"
   storeyType?: string;      // "single" | "double" (General Pest Control residential)
+  businessType?: string;    // commercial pest control business category
   type?: string;            // property type: "House" | "Unit / Apartment" | "Townhouse"
   propertySize?: string;
   serviceDetail?: string;
