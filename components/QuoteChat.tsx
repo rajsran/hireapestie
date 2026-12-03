@@ -8,7 +8,7 @@ const CONFIG = {
   phone: "0448 163 783",
 
   services: [
-    { id: "general-pest",       emoji: "🐛", name: "General Pest Control",      sub: "Cockroaches, ants, spiders, silverfish & more", from: "From $200", popular: true },
+    { id: "general-pest",       emoji: "🐛", name: "General Pest Control",      sub: "Cockroaches, ants, spiders, silverfish & more", from: "From $220", popular: true },
     { id: "termite-inspection", emoji: "🔍", name: "Termite Inspection",         sub: "Thorough inspection with detailed written report", from: "$280 fixed"              },
     { id: "termite-treatment",  emoji: "🐜", name: "Termite Treatment",          sub: "Treat and protect your home from active termites", from: "Custom quote"           },
     { id: "rodent-control",     emoji: "🐭", name: "Rodent Control",             sub: "Rats & mice — baiting, trapping & exclusion",   from: "From $220"               },
@@ -27,15 +27,15 @@ const CONFIG = {
     { id: "double", label: "Double Storey", emoji: "🏘️" },
   ],
 
-  bedroomOptionsNew: ["1–2", "3", "4", "5", "6+"] as const,
+  bedroomOptionsNew: ["1–2", "3–4", "5–6", "7+"] as const,
 
   landOptions: [
-    { id: "under400", label: "Under 400m²",  maxM2: 400,  custom: false },
-    { id: "400-500",  label: "400 – 500m²",  maxM2: 500,  custom: false },
-    { id: "500-600",  label: "500 – 600m²",  maxM2: 600,  custom: false },
-    { id: "600-700",  label: "600 – 700m²",  maxM2: 700,  custom: false },
-    { id: "700plus",  label: "700m²+",        maxM2: null, custom: true  },
+    { id: "400-600", label: "400 – 600m²", maxM2: 600,  custom: false },
+    { id: "600-700", label: "600 – 700m²", maxM2: 700,  custom: false },
+    { id: "700plus", label: "700m²+",      maxM2: null, custom: true  },
   ],
+
+  pestResRange: { min: 220, max: 280 },
 
   // non-pest services: number = flat, object = bedroom-band pricing
   pricing: {
@@ -85,17 +85,18 @@ const INIT: St = {
 export interface QuoteChatProps { isOpen: boolean; onClose: () => void; }
 
 // ─── Pricing helpers ──────────────────────────────────────────────────────────
-const BEDS_MAX: Record<string, number | null> = { "1–2": 2, "3": 3, "4": 4, "5": 5, "6+": null };
+const BEDS_MAX: Record<string, number | null> = { "1–2": 2, "3–4": 4, "5–6": 6, "7+": null };
 
-function calcPestResPrice(bedrooms: string, landSizeId: string): number | null {
+function isPestResRange(bedrooms: string, landSizeId: string): boolean {
   const beds = BEDS_MAX[bedrooms];
   const landOpt = CONFIG.landOptions.find(l => l.id === landSizeId);
-  if (beds === undefined || beds === null) return null;
-  if (!landOpt || landOpt.maxM2 === null) return null;
-  const extraBeds = Math.max(0, beds - 4);
-  const extraLand = Math.max(0, Math.ceil((landOpt.maxM2 - 400) / 100));
-  return 200 + extraBeds * 20 + extraLand * 20;
+  if (beds === undefined || beds === null) return false;
+  if (!landOpt || landOpt.maxM2 === null) return false;
+  return true;
 }
+
+const pestRangeExcl = () => `$${CONFIG.pestResRange.min}–$${CONFIG.pestResRange.max}`;
+const pestRangeIncl = () => `$${Math.round(CONFIG.pestResRange.min * 1.1)}–$${Math.round(CONFIG.pestResRange.max * 1.1)}`;
 
 function getNonPestPrice(serviceId: string, bedrooms: string): number | null {
   const p = CONFIG.pricing[serviceId];
@@ -132,27 +133,28 @@ function getDisplayStep(st: St): { display: number; total: number } {
   const isCustom = CONFIG.customServices.includes(st.serviceId);
   if (!isPest) {
     if (isCustom) {
-      // seq: 1 4 5
-      const map: Record<number, number> = { 1: 1, 4: 2, 5: 3 };
-      return { display: map[st.step] ?? st.step, total: 3 };
+      // seq: 1 4
+      const map: Record<number, number> = { 1: 1, 4: 2 };
+      return { display: map[st.step] ?? st.step, total: 2 };
     }
-    // seq: 1 3 4 5
-    const map: Record<number, number> = { 1: 1, 3: 2, 4: 3, 5: 4 };
-    return { display: map[st.step] ?? st.step, total: 4 };
+    // seq: 1 3 4
+    const map: Record<number, number> = { 1: 1, 3: 2, 4: 3 };
+    return { display: map[st.step] ?? st.step, total: 3 };
   }
   if (!isRes) {
-    // seq: 1 2 4 5
-    const map: Record<number, number> = { 1: 1, 2: 2, 4: 3, 5: 4 };
-    return { display: map[st.step] ?? st.step, total: 4 };
+    // seq: 1 2 4
+    const map: Record<number, number> = { 1: 1, 2: 2, 4: 3 };
+    return { display: map[st.step] ?? st.step, total: 3 };
   }
-  // pest residential: 1 2 3 4 5
-  return { display: st.step, total: 5 };
+  // pest residential: 1 2 3 4
+  return { display: st.step, total: 4 };
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
   const [st, setSt]             = useState<St>(INIT);
   const [errs, setErrs]         = useState({ name: false, email: false, phone: false, suburb: false });
+  const [stepTouched, setStepTouched] = useState(false);
   const [submitting, setSub]    = useState(false);
   const [photoEntries, setPhotoEntries] = useState<PhotoEntry[]>([]);
   const scrollRef               = useRef<HTMLDivElement>(null);
@@ -198,10 +200,11 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
   const up    = (patch: Partial<St>) => setSt(prev => ({ ...prev, ...patch }));
   const stl   = () => setTimeout(() => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 60);
-  const go    = (step: number) => { up({ step }); stl(); };
+  const go    = (step: number) => { up({ step }); setStepTouched(false); stl(); };
   const reset = () => {
     setSt(INIT);
     setErrs({ name: false, email: false, phone: false, suburb: false });
+    setStepTouched(false);
     setSub(false);
     setPhotoEntries([]);
     setSuburbQuery(""); setSuburbOptions([]); setShowSuburbDrop(false);
@@ -238,11 +241,10 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
   const isAlwaysCustom  = CONFIG.customServices.includes(st.serviceId);
   const isFlatRateSvc   = CONFIG.flatRateServices.includes(st.serviceId);
 
-  // Pricing
-  const pestResPrice = isPestControl && isResidential
-    ? calcPestResPrice(st.bedrooms, st.landSize)
-    : null;
-  const isPestResCustom = isPestControl && isResidential && (st.bedrooms === "6+" || (!!st.landSize && pestResPrice === null));
+  // Pricing — pest residential is a flat range ($220–$280 + GST) for all non-custom combos
+  const pestResInRange = isPestControl && isResidential && isPestResRange(st.bedrooms, st.landSize);
+  const isPestResCustom = isPestControl && isResidential
+    && (st.bedrooms === "7+" || (!!st.landSize && !pestResInRange && !!st.bedrooms));
   const nonPestPrice = !isPestControl
     ? getNonPestPrice(st.serviceId, st.bedroomsOld)
     : null;
@@ -258,11 +260,11 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
       ? !!st.propertyType
       : !!st.propertyType && !!st.bedroomsOld;
 
-  const validateAndContinue = () => {
+  const validateAndSubmit = () => {
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.email.trim());
     const e = { name: !st.name.trim(), email: !emailOk, phone: !st.phone.trim(), suburb: !st.suburb.trim() };
     setErrs(e);
-    if (!e.name && !e.email && !e.phone && !e.suburb) go(5);
+    if (!e.name && !e.email && !e.phone && !e.suburb) handleSubmit();
   };
 
   const handleSubmit = async () => {
@@ -275,7 +277,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
     if (isPestControl && isResidential) {
       const landLabel = CONFIG.landOptions.find(l => l.id === st.landSize)?.label ?? "";
       desc = `${svc?.name} · Residential ${st.storeyType} storey · ${st.bedrooms} bed · ${landLabel}`;
-      finalPrice = pestResPrice;
+      finalPrice = null;
     } else if (isPestControl && isCommercial) {
       desc = `${svc?.name} · Commercial`;
     } else {
@@ -292,7 +294,12 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
       landSize:       st.landSize       || undefined,
       type:           st.propertyType   || undefined,
       estimatedTotal: finalPrice        ?? undefined,
-      quoteLineItems: [{ description: desc, price: finalPrice != null ? fmtGst(finalPrice) : "Custom quote" }],
+      quoteLineItems: [{
+        description: desc,
+        price: isPestControl && isResidential && !isPestResCustom && pestResInRange
+          ? `${pestRangeExcl()} + GST (${pestRangeIncl()} inc. GST)`
+          : finalPrice != null ? fmtGst(finalPrice) : "Custom quote",
+      }],
       name: st.name, email: st.email, phone: st.phone,
       suburb: st.suburb, postcode: st.postcode || undefined,
       notes: st.notes || undefined,
@@ -311,28 +318,8 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
   };
 
   const { display: displayStep, total: totalSteps } = getDisplayStep(st);
-  const showHeader = st.step >= 1 && st.step <= 5;
-  const showFooter = st.step >= 2 && st.step <= 5;
-
-  // Current price for footer bar
-  const footerPrice = isPestControl && isResidential
-    ? (isPestResCustom ? null : pestResPrice)
-    : isFlatRateSvc
-      ? getNonPestPrice(st.serviceId, "")
-      : (isNonPestCustom ? null : nonPestPrice);
-
-  const footerLabel = (() => {
-    if (isPestControl && isResidential) {
-      if (!st.bedrooms || !st.landSize) return "Select options above";
-      if (isPestResCustom) return "Large property";
-      return "Estimated price (excl. GST)";
-    }
-    if (isPestControl && isCommercial) return "Custom quote";
-    if (isFlatRateSvc) return "Fixed price";
-    if (isNonPestCustom) return "Large property";
-    if (!st.bedroomsOld) return "Select bedrooms";
-    return "Estimated price";
-  })();
+  const showHeader = st.step >= 1 && st.step <= 4;
+  const showFooter = st.step >= 2 && st.step <= 4;
 
   const stepCanContinue = (() => {
     if (st.step === 2) return step2CanContinue;
@@ -474,7 +461,10 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
                 {/* Storey type */}
                 <div>
-                  <p className="text-xs font-semibold text-ink-500 mb-1.5">Property type</p>
+                  <p className="text-xs font-semibold text-ink-500 mb-1.5">
+                    Property type
+                    {stepTouched && !st.storeyType && <span className="text-red-500 ml-1">· Required</span>}
+                  </p>
                   <div className="grid grid-cols-2 gap-2">
                     {CONFIG.storeyTypes.map(st2 => (
                       <button
@@ -495,13 +485,14 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
                 {/* Bedrooms */}
                 <div>
-                  <p className="text-xs font-semibold text-ink-500 mb-1.5">Bedrooms</p>
-                  <div className="grid grid-cols-5 gap-1.5">
+                  <p className="text-xs font-semibold text-ink-500 mb-1.5">
+                    Bedrooms
+                    {stepTouched && !st.bedrooms && <span className="text-red-500 ml-1">· Required</span>}
+                  </p>
+                  <div className="grid grid-cols-4 gap-1.5">
                     {CONFIG.bedroomOptionsNew.map(b => {
                       const sel = st.bedrooms === b;
-                      const isCustomBed = b === "6+";
-                      const beds = BEDS_MAX[b];
-                      const extraBeds = beds != null ? Math.max(0, beds - 4) : null;
+                      const isCustomBed = b === "7+";
                       return (
                         <button
                           key={b}
@@ -514,7 +505,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                         >
                           <span>{b}</span>
                           <span className={`text-[9px] font-normal ${sel ? "text-lime-100" : "text-ink-300"}`}>
-                            {isCustomBed ? "Custom" : extraBeds != null && extraBeds > 0 ? `+$${extraBeds * 20}` : "Base"}
+                            {isCustomBed ? "Custom" : "Base"}
                           </span>
                         </button>
                       );
@@ -524,11 +515,13 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
                 {/* Land size */}
                 <div>
-                  <p className="text-xs font-semibold text-ink-500 mb-1.5">Land size</p>
+                  <p className="text-xs font-semibold text-ink-500 mb-1.5">
+                    Land size
+                    {stepTouched && !st.landSize && <span className="text-red-500 ml-1">· Required</span>}
+                  </p>
                   <div className="flex flex-col gap-1.5">
                     {CONFIG.landOptions.map(lo => {
                       const sel = st.landSize === lo.id;
-                      const extraLand = lo.maxM2 != null ? Math.max(0, Math.ceil((lo.maxM2 - 400) / 100)) : null;
                       return (
                         <button
                           key={lo.id}
@@ -541,7 +534,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                         >
                           <span className="font-semibold">{lo.label}</span>
                           <span className={`text-xs font-medium ${sel ? "text-lime-100" : "text-ink-300"}`}>
-                            {lo.custom ? "Custom" : extraLand != null && extraLand > 0 ? `+$${extraLand * 20}` : "Included"}
+                            {lo.custom ? "Custom" : "Included"}
                           </span>
                         </button>
                       );
@@ -572,7 +565,10 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                   <>
                     {/* Property type */}
                     <div>
-                      <p className="text-xs font-semibold text-ink-500 mb-2">Property type</p>
+                      <p className="text-xs font-semibold text-ink-500 mb-2">
+                        Property type
+                        {stepTouched && !st.propertyType && <span className="text-red-500 ml-1">· Required</span>}
+                      </p>
                       <div className="grid grid-cols-3 gap-2">
                         {CONFIG.propertyTypes.map(pt => (
                           <button
@@ -593,7 +589,10 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
                     {!isFlatRateSvc && (
                       <div>
-                        <p className="text-xs font-semibold text-ink-500 mb-2">Bedrooms</p>
+                        <p className="text-xs font-semibold text-ink-500 mb-2">
+                          Bedrooms
+                          {stepTouched && !st.bedroomsOld && <span className="text-red-500 ml-1">· Required</span>}
+                        </p>
                         <div className="grid grid-cols-4 gap-2">
                           {CONFIG.bedroomOptions.map(b => {
                             const bedPrice = getNonPestPrice(st.serviceId, b);
@@ -787,57 +786,24 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
               </div>
             )}
 
-            {/* ══ STEP 5: Review ══ */}
-            {st.step === 5 && svc && (
-              <div className="px-4 pt-5 pb-4 space-y-4">
-                <div>
-                  <h3 className="font-display font-black text-[1.2rem] text-ink-900 mb-1">Review your quote</h3>
-                  <p className="text-ink-400 text-xs">Check the details, then send it through.</p>
-                </div>
-
-                <div className="bg-white border border-gray-100 shadow-sm rounded-2xl overflow-hidden">
-                  {[
-                    { k: "Service", v: svc.name },
-                    ...(isPestControl && st.customerType ? [{ k: "Customer", v: st.customerType === "residential" ? "Residential" : "Commercial" }] : []),
-                    ...(isPestControl && isResidential && st.storeyType ? [{ k: "Property", v: st.storeyType === "single" ? "Single Storey" : "Double Storey" }] : []),
-                    ...(isPestControl && isResidential && st.bedrooms ? [{ k: "Bedrooms", v: st.bedrooms + " bed" }] : []),
-                    ...(isPestControl && isResidential && st.landSize ? [{ k: "Land", v: CONFIG.landOptions.find(l => l.id === st.landSize)?.label ?? "" }] : []),
-                    ...(!isPestControl && st.propertyType && !isAlwaysCustom ? [{ k: "Property", v: st.propertyType }] : []),
-                    ...(!isPestControl && st.bedroomsOld && !isAlwaysCustom && !isFlatRateSvc ? [{ k: "Bedrooms", v: st.bedroomsOld + " bed" }] : []),
-                    {
-                      k: (isPestControl && isCommercial) || isAlwaysCustom ? "Quote" : isFlatRateSvc ? "Price" : isPestResCustom || isNonPestCustom ? "Quote" : "Estimated price",
-                      v: (isPestControl && isCommercial) || isAlwaysCustom
-                          ? "Custom — free on-site inspection"
-                          : isFlatRateSvc
-                            ? "$280 (fixed)"
-                            : isPestResCustom
-                              ? "Custom — free on-site inspection"
-                              : pestResPrice != null
-                                ? `${fmt(pestResPrice)} excl. GST (${fmtGst(pestResPrice)})`
-                                : isNonPestCustom
-                                  ? "Custom — free on-site inspection"
-                                  : nonPestPrice != null
-                                    ? fmt(nonPestPrice)
-                                    : "—",
-                      green: !isAlwaysCustom && !isPestResCustom && !isNonPestCustom && !(isPestControl && isCommercial),
-                    },
-                    { k: "Name",   v: st.name },
-                    { k: "Email",  v: st.email },
-                    { k: "Phone",  v: st.phone },
-                    { k: "Suburb", v: [st.suburb, st.postcode].filter(Boolean).join(", ") },
-                    ...(st.notes ? [{ k: "Notes", v: st.notes }] : []),
-                  ].map(({ k, v, green }, i) => (
-                    <div key={i} className="flex items-start justify-between gap-3 px-4 py-3 border-b border-gray-100 last:border-0">
-                      <span className="text-ink-400 text-xs font-medium shrink-0 pt-0.5">{k}</span>
-                      <span className={`text-sm font-semibold text-right ${green ? "text-lime-700" : "text-ink-900"}`}>{v}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* ══ STEP 6: Success ══ */}
-            {st.step === 6 && (
+            {st.step === 6 && (() => {
+              const isQuoteCustom = (isPestControl && isCommercial) || isAlwaysCustom || isPestResCustom || isNonPestCustom;
+              const priceBig = isFlatRateSvc
+                ? "$280"
+                : isPestControl && isResidential && pestResInRange
+                  ? `${pestRangeExcl()}`
+                  : !isPestControl && nonPestPrice != null
+                    ? fmt(nonPestPrice)
+                    : null;
+              const priceSub = isFlatRateSvc
+                ? "Fixed price · includes written report"
+                : isPestControl && isResidential && pestResInRange
+                  ? `+ GST (${pestRangeIncl()} inc. GST)`
+                  : !isPestControl && nonPestPrice != null
+                    ? "Estimated price"
+                    : "";
+              return (
               <div className="flex flex-col h-full">
                 <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 z-10 text-ink-300 hover:text-ink-600 p-1 transition-colors">
                   <X className="w-5 h-5" />
@@ -853,8 +819,27 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                     We&apos;ve received your request and sent your quote PDF to{" "}
                     <strong className="text-ink-700">{st.email}</strong>. We&apos;ll call you shortly to confirm.
                   </p>
+
+                  {/* Price card */}
+                  <div className="mt-5 w-full max-w-xs bg-ink-900 rounded-2xl px-5 py-4 text-center">
+                    <p className="text-white/50 text-[10px] uppercase tracking-widest">
+                      {isQuoteCustom ? "Your quote" : isFlatRateSvc ? "Fixed price" : "Estimated price"}
+                    </p>
+                    {isQuoteCustom ? (
+                      <>
+                        <p className="font-display font-black text-white text-2xl mt-1">Custom quote</p>
+                        <p className="text-white/40 text-[11px] mt-1">Free on-site inspection — no obligation</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-display font-black text-white text-3xl mt-1">{priceBig ?? "—"}</p>
+                        {priceSub && <p className="text-white/40 text-[11px] mt-1">{priceSub}</p>}
+                      </>
+                    )}
+                  </div>
+
                   {st.phone && (
-                    <div className="mt-5 bg-lime-50 border border-lime-100 rounded-2xl px-6 py-3 text-center">
+                    <div className="mt-3 bg-lime-50 border border-lime-100 rounded-2xl px-6 py-3 text-center">
                       <p className="text-lime-500 text-xs">We&apos;ll call you on</p>
                       <p className="font-display font-black text-lime-700 text-xl mt-0.5">{st.phone}</p>
                       <p className="text-lime-400 text-[11px] mt-1">within 24 hours · usually much sooner</p>
@@ -876,48 +861,29 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                   </button>
                 </div>
               </div>
-            )}
+              );
+            })()}
 
           </div>
 
-          {/* ── Pinned footer CTA (steps 2–5) ── */}
+          {/* ── Pinned footer CTA (steps 2–4) ── */}
           {showFooter && (
             <div className="shrink-0 bg-white border-t border-gray-100">
-
-              {/* Price bar — steps 3 & 5 */}
-              {(st.step === 3 || st.step === 5) && svc && !isAlwaysCustom && !(isPestControl && isCommercial) && (
-                <div className="bg-ink-900 px-5 py-3.5 flex items-center justify-between">
-                  <div>
-                    <p className="text-white/50 text-[10px] uppercase tracking-widest leading-snug">{footerLabel}</p>
-                    {(isPestResCustom || isNonPestCustom) && (
-                      <p className="text-white/30 text-[10px] mt-0.5">Free on-site quote</p>
-                    )}
-                  </div>
-                  <p className="font-display font-black text-white text-2xl">
-                    {isFlatRateSvc
-                      ? "$280"
-                      : isPestResCustom || isNonPestCustom
-                        ? "Custom"
-                        : footerPrice != null
-                          ? fmt(footerPrice)
-                          : "—"}
-                  </p>
-                </div>
-              )}
-
               <div className="px-5 pb-6 pt-3">
                 <button
                   onClick={
-                    st.step === 4 ? validateAndContinue :
-                    st.step === 5 ? handleSubmit :
-                    () => { if (stepCanContinue) go(nextStep(st)); }
+                    st.step === 4 ? validateAndSubmit :
+                    () => {
+                      if (stepCanContinue) go(nextStep(st));
+                      else setStepTouched(true);
+                    }
                   }
-                  disabled={submitting || (st.step !== 4 && st.step !== 5 && !stepCanContinue)}
+                  disabled={submitting}
                   className="w-full py-4 bg-gradient-to-b from-accent-400 to-accent-600 text-white font-bold rounded-2xl text-sm hover:from-orange-500 hover:to-orange-700 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(245,138,31,0.35)]"
                 >
                   {submitting
                     ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</>
-                    : st.step === 5 ? "Send Quote Request" : "Continue"}
+                    : st.step === 4 ? "Send Quote Request" : "Continue"}
                 </button>
               </div>
             </div>
