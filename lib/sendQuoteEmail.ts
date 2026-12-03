@@ -212,7 +212,7 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
 export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuote?: number }, address: string): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
@@ -255,7 +255,7 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
 export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?: number }): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
@@ -302,7 +302,7 @@ export async function sendEarlyLeadEmail(contact: {
 }): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const rows = [
@@ -348,7 +348,7 @@ export async function sendEarlyLeadEmail(contact: {
 export async function sendQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, leadId?: string): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const estimate = isPestService(lead.service) ? calcPestEstimate(lead) : calcEstimate(lead);
   const attachment = {
     filename: `HireAPestie-Quote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
