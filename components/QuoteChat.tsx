@@ -9,12 +9,16 @@ const CONFIG = {
 
   services: [
     { id: "general-pest",       emoji: "🐛", name: "General Pest Control",      sub: "Cockroaches, ants, spiders, silverfish & more", from: "From $220", popular: true },
-    { id: "termite-inspection", emoji: "🔍", name: "Termite Inspection",         sub: "Thorough inspection with detailed written report", from: "$280 fixed"              },
-    { id: "termite-treatment",  emoji: "🐜", name: "Termite Treatment",          sub: "Treat and protect your home from active termites", from: "Custom quote"           },
+    { id: "termite-management", emoji: "🔍", name: "Termite Management",         sub: "Inspection & treatment to protect your home",   from: "From $280" },
     { id: "rodent-control",     emoji: "🐭", name: "Rodent Control",             sub: "Rats & mice — baiting, trapping & exclusion",   from: "From $220"               },
     { id: "bed-bug",            emoji: "🛏️",  name: "Bed Bug Treatment",          sub: "Chemical treatment — full bedroom inspection",  from: "From $380"               },
     { id: "pre-construction",   emoji: "🏗️",  name: "Pre-Construction Treatment", sub: "Termite barrier before your slab is poured",   from: "Custom quote"            },
     { id: "commercial",         emoji: "🏢", name: "Commercial Pest Control",    sub: "Restaurants, offices, warehouses & more",       from: "Custom quote"            },
+  ],
+
+  termiteOptions: [
+    { id: "termite-inspection", emoji: "🔍", name: "Termite Inspection", sub: "Thorough inspection with detailed written report", from: "$280 fixed"   },
+    { id: "termite-treatment",  emoji: "🐜", name: "Termite Treatment",  sub: "Treat and protect your home from active termites", from: "Custom quote" },
   ],
 
   customerTypes: [
@@ -164,6 +168,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
   const [st, setSt]             = useState<St>(INIT);
   const [errs, setErrs]         = useState({ name: false, email: false, phone: false, suburb: false });
   const [stepTouched, setStepTouched] = useState(false);
+  const [termiteOpen, setTermiteOpen] = useState(false);
   const [submitting, setSub]    = useState(false);
   const [photoEntries, setPhotoEntries] = useState<PhotoEntry[]>([]);
   const scrollRef               = useRef<HTMLDivElement>(null);
@@ -214,6 +219,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
     setSt(INIT);
     setErrs({ name: false, email: false, phone: false, suburb: false });
     setStepTouched(false);
+    setTermiteOpen(false);
     setSub(false);
     setPhotoEntries([]);
     setSuburbQuery(""); setSuburbOptions([]); setShowSuburbDrop(false);
@@ -383,40 +389,71 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                 <h3 className="font-display font-black text-[1.2rem] text-ink-900 mb-1">What service do you need?</h3>
                 <p className="text-ink-400 text-xs mb-4">Tap an option to get started ⚡</p>
                 <div className="flex flex-col gap-2">
-                  {CONFIG.services.map((s, i) => (
-                    <button
-                      key={s.id}
-                      onClick={() => {
-                        up({ serviceId: s.id, customerType: "", storeyType: "", bedrooms: "", landSize: "", propertyType: "", bedroomsOld: "" });
-                        go(nextStep({ ...st, serviceId: s.id, step: 1 }));
-                      }}
-                      className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left active:scale-[0.98] transition-all group ${
-                        i === 0
-                          ? "bg-lime-50 border-2 border-lime-400 ring-2 ring-lime-400/20 hover:border-lime-500"
-                          : "bg-white border border-gray-200 shadow-sm hover:border-lime-400 hover:bg-lime-50"
-                      }`}
-                    >
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg transition-colors ${
-                        i === 0
-                          ? "bg-lime-600 border border-lime-700 group-hover:bg-lime-700"
-                          : "bg-lime-50 border border-lime-100 group-hover:bg-lime-100"
-                      }`}>
-                        <span>{s.emoji}</span>
+                  {CONFIG.services.map((s, i) => {
+                    const isTermiteParent = s.id === "termite-management";
+                    const pickService = (id: string) => {
+                      up({ serviceId: id, customerType: "", storeyType: "", bedrooms: "", landSize: "", propertyType: "", bedroomsOld: "" });
+                      go(nextStep({ ...st, serviceId: id, step: 1 }));
+                    };
+                    return (
+                      <div key={s.id} className="flex flex-col gap-2">
+                        <button
+                          onClick={() => {
+                            if (isTermiteParent) setTermiteOpen(o => !o);
+                            else pickService(s.id);
+                          }}
+                          className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left active:scale-[0.98] transition-all group ${
+                            i === 0
+                              ? "bg-lime-50 border-2 border-lime-400 ring-2 ring-lime-400/20 hover:border-lime-500"
+                              : "bg-white border border-gray-200 shadow-sm hover:border-lime-400 hover:bg-lime-50"
+                          }`}
+                        >
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg transition-colors ${
+                            i === 0
+                              ? "bg-lime-600 border border-lime-700 group-hover:bg-lime-700"
+                              : "bg-lime-50 border border-lime-100 group-hover:bg-lime-100"
+                          }`}>
+                            <span>{s.emoji}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-semibold text-ink-900 text-sm leading-tight">{s.name}</p>
+                              {s.popular && (
+                                <span className="shrink-0 text-[10px] font-bold bg-accent-500 text-white px-1.5 py-0.5 rounded-full leading-none">
+                                  Popular
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-ink-400 text-[11px] mt-0.5 leading-tight">{s.sub}</p>
+                          </div>
+                          <span className="font-bold text-xs whitespace-nowrap text-lime-700 shrink-0">
+                            {isTermiteParent ? (termiteOpen ? "Close" : s.from) : s.from}
+                          </span>
+                        </button>
+
+                        {isTermiteParent && termiteOpen && (
+                          <div className="flex flex-col gap-2 pl-4 border-l-2 border-lime-200 ml-5">
+                            {CONFIG.termiteOptions.map(opt => (
+                              <button
+                                key={opt.id}
+                                onClick={() => pickService(opt.id)}
+                                className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left bg-white border border-gray-200 shadow-sm hover:border-lime-400 hover:bg-lime-50 active:scale-[0.98] transition-all group"
+                              >
+                                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-base bg-lime-50 border border-lime-100 group-hover:bg-lime-100 transition-colors">
+                                  <span>{opt.emoji}</span>
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-semibold text-ink-900 text-sm leading-tight">{opt.name}</p>
+                                  <p className="text-ink-400 text-[11px] mt-0.5 leading-tight">{opt.sub}</p>
+                                </div>
+                                <span className="font-bold text-xs whitespace-nowrap text-lime-700 shrink-0">{opt.from}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="font-semibold text-ink-900 text-sm leading-tight">{s.name}</p>
-                          {s.popular && (
-                            <span className="shrink-0 text-[10px] font-bold bg-accent-500 text-white px-1.5 py-0.5 rounded-full leading-none">
-                              Popular
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-ink-400 text-[11px] mt-0.5 leading-tight">{s.sub}</p>
-                      </div>
-                      <span className="font-bold text-xs whitespace-nowrap text-lime-700 shrink-0">{s.from}</span>
-                    </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
