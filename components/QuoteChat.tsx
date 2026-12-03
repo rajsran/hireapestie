@@ -36,6 +36,7 @@ const CONFIG = {
   ],
 
   pestResRange: { min: 220, max: 280 },
+  doubleStoreySurcharge: 50,
 
   // non-pest services: number = flat, object = bedroom-band pricing
   pricing: {
@@ -95,8 +96,16 @@ function isPestResRange(bedrooms: string, landSizeId: string): boolean {
   return true;
 }
 
-const pestRangeExcl = () => `$${CONFIG.pestResRange.min}–$${CONFIG.pestResRange.max}`;
-const pestRangeIncl = () => `$${Math.round(CONFIG.pestResRange.min * 1.1)}–$${Math.round(CONFIG.pestResRange.max * 1.1)}`;
+const pestStoreyOffset = (storeyType: string) =>
+  storeyType === "double" ? CONFIG.doubleStoreySurcharge : 0;
+const pestRangeExcl = (storeyType: string) => {
+  const off = pestStoreyOffset(storeyType);
+  return `$${CONFIG.pestResRange.min + off}–$${CONFIG.pestResRange.max + off}`;
+};
+const pestRangeIncl = (storeyType: string) => {
+  const off = pestStoreyOffset(storeyType);
+  return `$${Math.round((CONFIG.pestResRange.min + off) * 1.1)}–$${Math.round((CONFIG.pestResRange.max + off) * 1.1)}`;
+};
 
 function getNonPestPrice(serviceId: string, bedrooms: string): number | null {
   const p = CONFIG.pricing[serviceId];
@@ -297,7 +306,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
       quoteLineItems: [{
         description: desc,
         price: isPestControl && isResidential && !isPestResCustom && pestResInRange
-          ? `${pestRangeExcl()} + GST (${pestRangeIncl()} inc. GST)`
+          ? `${pestRangeExcl(st.storeyType)} + GST (${pestRangeIncl(st.storeyType)} inc. GST)`
           : finalPrice != null ? fmtGst(finalPrice) : "Custom quote",
       }],
       name: st.name, email: st.email, phone: st.phone,
@@ -792,14 +801,14 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
               const priceBig = isFlatRateSvc
                 ? "$280"
                 : isPestControl && isResidential && pestResInRange
-                  ? `${pestRangeExcl()}`
+                  ? `${pestRangeExcl(st.storeyType)}`
                   : !isPestControl && nonPestPrice != null
                     ? fmt(nonPestPrice)
                     : null;
               const priceSub = isFlatRateSvc
                 ? "Fixed price · includes written report"
                 : isPestControl && isResidential && pestResInRange
-                  ? `+ GST (${pestRangeIncl()} inc. GST)`
+                  ? `+ GST (${pestRangeIncl(st.storeyType)} inc. GST)`
                   : !isPestControl && nonPestPrice != null
                     ? "Estimated price"
                     : "";
