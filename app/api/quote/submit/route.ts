@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
         try {
           const firstName = (lead.name ?? "").split(" ")[0] || "there";
           const estimateText = estimate
-            ? ` Your estimate is ${estimate.low === estimate.high ? `$${estimate.low}` : `$${estimate.low}–$${estimate.high}`}.`
+            ? ` Your estimate is ${estimate.low === estimate.high ? `$${estimate.low}` : `$${estimate.low}-$${estimate.high}`}.`
             : lead.estimatedTotal
               ? ` Your estimate is $${lead.estimatedTotal}.`
               : "";
