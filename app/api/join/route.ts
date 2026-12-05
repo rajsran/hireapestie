@@ -5,7 +5,7 @@ import { sendJoinEmails } from "@/lib/sendJoinEmail";
 
 export const runtime = "nodejs";
 
-const ROLES = ["Pest Technician", "Pest Inspector", "Apprentice Technician", "Office & Customer Support"];
+const ROLES = ["Pest Technician", "Pest Inspector", "Timber Pest Technician", "Apprentice Technician", "Office & Customer Support"];
 const MAX_RESUME = 5 * 1024 * 1024;
 const RESUME_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
