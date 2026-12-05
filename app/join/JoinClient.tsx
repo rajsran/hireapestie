@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Upload, ShieldCheck, Users, Wrench, Heart, Phone, ArrowLeft } from "lucide-react";
 
-const ROLES = ["Pest Technician", "Pest Inspector", "Apprentice Technician", "Office & Customer Support"];
+const ROLES = ["Pest Technician", "Pest Inspector", "Timber Pest Technician", "Apprentice Technician", "Office & Customer Support"];
 const EXPERIENCE = ["No experience", "Under 1 year", "1–3 years", "3–5 years", "5+ years"];
 const LICENCE = ["Yes, I hold a pest control licence", "Currently studying / applying", "No, not yet"];
 const WORK_RIGHTS = ["Australian citizen", "Permanent resident", "Visa with work rights", "Other"];
