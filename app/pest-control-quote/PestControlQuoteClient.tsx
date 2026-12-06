@@ -21,22 +21,7 @@ const benefits = [
 
 export default function PestControlQuoteClient() {
   return (
-    <div className="bg-gradient-to-b from-ink-900 via-ink-900 to-lime-950 min-h-screen">
-      {/* Phone bar */}
-      <div className="bg-lime-400 text-ink-900">
-        <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-          <span className="text-xs sm:text-sm font-semibold">
-            ⭐ 4.9 Google rating · Melbourne-wide
-          </span>
-          <a
-            href={`tel:${PHONE_TEL}`}
-            className="flex items-center gap-1.5 text-sm font-black hover:underline whitespace-nowrap"
-          >
-            <Phone className="w-4 h-4" /> {PHONE}
-          </a>
-        </div>
-      </div>
-
+    <div className="bg-gradient-to-b from-ink-900 via-ink-900 to-lime-950">
       {/* Hero: form is the focal point */}
       <div className="px-4 pt-8 sm:pt-12 pb-10">
         <div className="max-w-xl mx-auto text-center text-white">
@@ -115,11 +100,6 @@ export default function PestControlQuoteClient() {
         </a>
       </div>
 
-      <footer className="border-t border-white/10 py-6 text-center">
-        <p className="text-white/40 text-xs">
-          © Hire A Pestie · Licensed & insured pest control · Melbourne, VIC
-        </p>
-      </footer>
     </div>
   );
 }
