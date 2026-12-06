@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { X, ChevronLeft, CheckCircle2, Loader2, Phone, Camera } from "lucide-react";
 
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
@@ -94,7 +94,12 @@ const INIT: St = {
   name: "", email: "", phone: "", suburb: "", postcode: "", notes: "",
 };
 
-export interface QuoteChatProps { isOpen: boolean; onClose: () => void; }
+export interface QuoteChatProps {
+  isOpen: boolean;
+  onClose: () => void;
+  initialState?: Partial<St>;
+  embedded?: boolean;
+}
 
 // ─── Pricing helpers ──────────────────────────────────────────────────────────
 const BEDS_MAX: Record<string, number | null> = { "1–2": 2, "3–4": 4, "5–6": 6, "7+": null };
@@ -154,37 +159,37 @@ function prevStep(st: St): number {
   return st.step - 1;
 }
 
-function getDisplayStep(st: St): { display: number; total: number } {
+function getDisplayStep(st: St, startStep = 1): { display: number; total: number } {
   const isPest = st.serviceId === "general-pest";
   const isRes  = st.customerType === "residential";
   const isCustom = CONFIG.customServices.includes(st.serviceId);
+  const adjust = (display: number, total: number) => {
+    if (startStep <= 1) return { display, total };
+    return { display: Math.max(1, display - (startStep - 1)), total: Math.max(1, total - (startStep - 1)) };
+  };
   if (!isPest) {
     if (isCommercialPest(st.serviceId)) {
-      // seq: 1 3 4
       const map: Record<number, number> = { 1: 1, 3: 2, 4: 3 };
-      return { display: map[st.step] ?? st.step, total: 3 };
+      return adjust(map[st.step] ?? st.step, 3);
     }
     if (isCustom) {
-      // seq: 1 4
       const map: Record<number, number> = { 1: 1, 4: 2 };
-      return { display: map[st.step] ?? st.step, total: 2 };
+      return adjust(map[st.step] ?? st.step, 2);
     }
-    // seq: 1 3 4
     const map: Record<number, number> = { 1: 1, 3: 2, 4: 3 };
-    return { display: map[st.step] ?? st.step, total: 3 };
+    return adjust(map[st.step] ?? st.step, 3);
   }
   if (!isRes) {
-    // seq: 1 2 4
     const map: Record<number, number> = { 1: 1, 2: 2, 4: 3 };
-    return { display: map[st.step] ?? st.step, total: 3 };
+    return adjust(map[st.step] ?? st.step, 3);
   }
-  // pest residential: 1 2 3 4
-  return { display: st.step, total: 4 };
+  return adjust(st.step, 4);
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
-  const [st, setSt]             = useState<St>(INIT);
+export default function QuoteChat({ isOpen, onClose, initialState, embedded = false }: QuoteChatProps) {
+  const initial = useMemo<St>(() => ({ ...INIT, ...(initialState ?? {}) }), [initialState]);
+  const [st, setSt]             = useState<St>(initial);
   const [errs, setErrs]         = useState({ name: false, email: false, phone: false, suburb: false });
   const [stepTouched, setStepTouched] = useState(false);
   const [termiteOpen, setTermiteOpen] = useState(false);
@@ -235,7 +240,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
   const stl   = () => setTimeout(() => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 60);
   const go    = (step: number) => { up({ step }); setStepTouched(false); stl(); };
   const reset = () => {
-    setSt(INIT);
+    setSt(initial);
     setErrs({ name: false, email: false, phone: false, suburb: false });
     setStepTouched(false);
     setTermiteOpen(false);
@@ -266,7 +271,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
   const removePhoto = (id: string) => setPhotoEntries(prev => prev.filter(p => p.id !== id));
 
-  if (!isOpen) return null;
+  if (!embedded && !isOpen) return null;
 
   const svc             = CONFIG.services.find(s => s.id === st.serviceId);
   const isPestControl   = st.serviceId === "general-pest";
@@ -355,7 +360,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
     go(6);
   };
 
-  const { display: displayStep, total: totalSteps } = getDisplayStep(st);
+  const { display: displayStep, total: totalSteps } = getDisplayStep(st, initial.step);
   const showHeader = st.step >= 1 && st.step <= 4;
   const showFooter = st.step >= 2 && st.step <= 4;
 
@@ -368,12 +373,24 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
 
   return (
     <>
-      {/* Backdrop */}
-      <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      {!embedded && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      )}
 
-      {/* Modal */}
-      <div className="fixed inset-0 z-50 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[420px]">
-        <div className="relative bg-white h-full md:rounded-3xl md:h-[700px] shadow-2xl flex flex-col overflow-hidden">
+      <div
+        className={
+          embedded
+            ? "w-full max-w-[460px] mx-auto"
+            : "fixed inset-0 z-50 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[420px]"
+        }
+      >
+        <div
+          className={
+            embedded
+              ? "relative bg-white rounded-3xl h-[640px] sm:h-[700px] shadow-xl border border-gray-100 flex flex-col overflow-hidden"
+              : "relative bg-white h-full md:rounded-3xl md:h-[700px] shadow-2xl flex flex-col overflow-hidden"
+          }
+        >
 
           {/* ── Header ── */}
           {showHeader && (
@@ -382,14 +399,18 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                 <button
                   onClick={() => go(prevStep(st))}
                   aria-label="Go back"
-                  className={`w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors ${st.step === 1 ? "invisible pointer-events-none" : ""}`}
+                  className={`w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors ${st.step === 1 || (embedded && st.step === initial.step) ? "invisible pointer-events-none" : ""}`}
                 >
                   <ChevronLeft className="w-4 h-4 text-white" />
                 </button>
                 <span className="text-white/60 text-xs font-semibold tracking-wide">Step {displayStep} of {totalSteps}</span>
-                <button onClick={onClose} aria-label="Close" className="text-white/50 hover:text-white p-1 transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
+                {embedded ? (
+                  <span className="w-8 h-8" aria-hidden="true" />
+                ) : (
+                  <button onClick={onClose} aria-label="Close" className="text-white/50 hover:text-white p-1 transition-colors">
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
               </div>
               <div className="w-full bg-white/10 rounded-full h-1.5">
                 <div
@@ -903,9 +924,11 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                     : "";
               return (
               <div className="flex flex-col h-full">
-                <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 z-10 text-ink-300 hover:text-ink-600 p-1 transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
+                {!embedded && (
+                  <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 z-10 text-ink-300 hover:text-ink-600 p-1 transition-colors">
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
                 <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center">
                   <div className="w-16 h-16 rounded-2xl bg-lime-50 border border-lime-100 flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-8 h-8 text-lime-600" />
@@ -952,7 +975,7 @@ export default function QuoteChat({ isOpen, onClose }: QuoteChatProps) {
                     <Phone className="w-4 h-4" /> Call Now: {CONFIG.phone}
                   </a>
                   <button
-                    onClick={() => { reset(); go(1); }}
+                    onClick={() => { reset(); go(initial.step); }}
                     className="w-full py-3 text-ink-400 text-sm font-medium hover:text-ink-600 transition-colors"
                   >
                     Start a new quote
