@@ -30,8 +30,7 @@ export default function PestControlQuoteClient() {
             Free instant quote — no obligation
           </div>
           <h1 className="font-display font-black text-3xl sm:text-4xl mt-4 leading-[1.1]">
-            General Pest Control —{" "}
-            <span className="text-lime-400">from $220</span>
+            General <span className="text-lime-400">Pest Control</span>
           </h1>
           <p className="text-white/70 text-sm sm:text-base mt-3 max-w-md mx-auto">
             Get your price in under 60 seconds. Start below 👇
