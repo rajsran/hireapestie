@@ -3,6 +3,7 @@ import React from "react";
 import path from "path";
 import fs from "fs";
 import { QuoteLead, calcEstimate, isPestService, calcPestEstimate } from "./pricing";
+import { gstBreakdown, formatAud } from "./gst";
 
 // ── Update this with the real ABN ──────────────────────────────────────────────
 const COMPANY_ABN = "33 656 465 262";
@@ -408,15 +409,34 @@ function QuotePdfDocument({ lead, estimate, finalAmount, booking }: {
 
         // ── Estimate / Final Quote ──
         finalAmount != null
-          ? React.createElement(View, { style: { ...styles.estimateBox, backgroundColor: "#5A8F1C" } },
-              React.createElement(Text, { style: styles.estimateLabel }, "Final Quote"),
-              React.createElement(Text, { style: styles.estimateAmount },
-                `$${finalAmount.toLocaleString()}`
-              ),
-              React.createElement(Text, { style: { ...styles.estimateNote, color: "#8CC63F" } },
-                "This is your confirmed fixed price · No hidden costs"
-              ),
-            )
+          ? (() => {
+              const { subtotal, gst, total } = gstBreakdown(finalAmount);
+              const rowStyle = { flexDirection: "row" as const, justifyContent: "space-between" as const, width: "100%" as const, marginBottom: 6 };
+              const divider = { height: 1, backgroundColor: "rgba(255,255,255,0.25)", width: "100%" as const, marginVertical: 6 };
+              const labelStyle = { fontSize: 11, color: "#DCEEB5" };
+              const valueStyle = { fontSize: 11, fontFamily: "Helvetica-Bold", color: "#ffffff" };
+              const totalLabelStyle = { fontSize: 13, fontFamily: "Helvetica-Bold", color: "#ffffff" };
+              const totalValueStyle = { fontSize: 18, fontFamily: "Helvetica-Bold", color: "#ffffff" };
+              return React.createElement(View, { style: { ...styles.estimateBox, backgroundColor: "#5A8F1C", alignItems: "stretch" } },
+                React.createElement(Text, { style: { ...styles.estimateLabel, textAlign: "center" } }, "Final Quote"),
+                React.createElement(View, { style: rowStyle },
+                  React.createElement(Text, { style: labelStyle }, "Subtotal"),
+                  React.createElement(Text, { style: valueStyle }, formatAud(subtotal)),
+                ),
+                React.createElement(View, { style: rowStyle },
+                  React.createElement(Text, { style: labelStyle }, "GST (10%)"),
+                  React.createElement(Text, { style: valueStyle }, formatAud(gst)),
+                ),
+                React.createElement(View, { style: divider }),
+                React.createElement(View, { style: { ...rowStyle, alignItems: "center", marginBottom: 6 } },
+                  React.createElement(Text, { style: totalLabelStyle }, "Total (incl. GST)"),
+                  React.createElement(Text, { style: totalValueStyle }, formatAud(total)),
+                ),
+                React.createElement(Text, { style: { ...styles.estimateNote, color: "#8CC63F", textAlign: "center" } },
+                  "This is your confirmed fixed price · No hidden costs"
+                ),
+              );
+            })()
           : lead.estimatedTotal != null
             ? React.createElement(View, { style: styles.estimateBox },
                 React.createElement(Text, { style: styles.estimateLabel }, "Estimated Total"),

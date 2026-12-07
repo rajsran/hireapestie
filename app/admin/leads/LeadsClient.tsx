@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Lead } from "@/lib/leads";
+import { gstBreakdown, formatAud } from "@/lib/gst";
 import { ArrowLeft, Trash2, Phone, Mail, Users, ChevronDown, ChevronUp, SendHorizonal, CheckCircle2, Pencil, ChevronLeft, ChevronRight, MapPin, Ruler, DollarSign, FileText } from "lucide-react";
 
 const SENDING_MESSAGES = [
@@ -133,10 +134,13 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
     : null;
 
   const locationText = [lead.suburb, lead.postcode].filter(Boolean).join(" ");
+  const finalTotalText = lead.finalQuote
+    ? formatAud(gstBreakdown(lead.finalQuote).total)
+    : null;
   const priceLabel = lead.accepted
-    ? `Accepted · $${lead.finalQuote?.toLocaleString()}`
-    : lead.finalQuote
-      ? `Final · $${lead.finalQuote.toLocaleString()}`
+    ? `Accepted · ${finalTotalText} incl. GST`
+    : finalTotalText
+      ? `Final · ${finalTotalText} incl. GST`
       : estimateText
         ? `Est. ${estimateText}`
         : null;
@@ -252,7 +256,9 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
               {lead.size          && <Detail label="Size"       value={lead.size} />}
               {lead.timeline      && <Detail label="Timeline"   value={lead.timeline} />}
               {estimateText       && <Detail label="Est. Price" value={estimateText} />}
-              {lead.finalQuote    && <Detail label="Final Quote" value={`$${lead.finalQuote.toLocaleString()}`} />}
+              {lead.finalQuote    && <Detail label="Subtotal"      value={formatAud(gstBreakdown(lead.finalQuote).subtotal)} />}
+              {lead.finalQuote    && <Detail label="GST (10%)"     value={formatAud(gstBreakdown(lead.finalQuote).gst)} />}
+              {lead.finalQuote    && <Detail label="Total incl GST" value={formatAud(gstBreakdown(lead.finalQuote).total)} />}
             </div>
           )}
 
@@ -327,7 +333,7 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
 
                 {/* Final amount */}
                 <div className="flex flex-col gap-1">
-                  <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Final Quote Amount</span>
+                  <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Final Quote Amount <span className="normal-case text-gray-300">(ex-GST)</span></span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-gray-500">$</span>
                     <input
@@ -339,6 +345,18 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
                       className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
                     />
                   </div>
+                  {(() => {
+                    const parsed = parseFloat(amount);
+                    if (!parsed || parsed <= 0) return null;
+                    const { subtotal, gst, total } = gstBreakdown(parsed);
+                    return (
+                      <div className="mt-1 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs space-y-1">
+                        <div className="flex justify-between text-gray-500"><span>Subtotal</span><span>{formatAud(subtotal)}</span></div>
+                        <div className="flex justify-between text-gray-500"><span>GST (10%)</span><span>{formatAud(gst)}</span></div>
+                        <div className="flex justify-between font-bold text-gray-900 pt-1 border-t border-gray-100"><span>Total incl GST</span><span>{formatAud(total)}</span></div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Booking date & time */}
