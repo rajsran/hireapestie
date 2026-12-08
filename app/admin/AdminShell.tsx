@@ -3,11 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, Contact, Receipt, FolderOpen, Images, LogOut, ExternalLink, UserPlus } from "lucide-react";
+import { LayoutDashboard, Users, Contact, Receipt, FolderOpen, Images, LogOut, ExternalLink, UserPlus, Briefcase } from "lucide-react";
 
 const NAV = [
   { href: "/admin/dashboard", label: "Dashboard",   Icon: LayoutDashboard },
   { href: "/admin/leads",     label: "Leads",       Icon: Users },
+  { href: "/admin/jobs",      label: "Jobs",        Icon: Briefcase },
   { href: "/admin/customers", label: "Customers",   Icon: Contact },
   { href: "/admin/invoices",  label: "Invoices",    Icon: Receipt },
   { href: "/admin/projects/new", label: "Projects", Icon: FolderOpen, match: "/admin/projects" },

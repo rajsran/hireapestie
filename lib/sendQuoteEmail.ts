@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { logoAttachment, emailHeader } from "./emailLogo";
 import { QuoteLead, calcEstimate, isPestService, calcPestEstimate } from "./pricing";
+import { gstBreakdown, formatAud } from "./gst";
 
 function getClient() {
   return new Resend(process.env.RESEND_API_KEY!);
@@ -77,7 +78,7 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
 
       <div style="background:#FFF4E5;border:1px solid #F9C98A;border-radius:8px;padding:14px;margin-bottom:24px;">
         <p style="color:#92400e;font-size:12px;line-height:1.6;margin:0;">
-          <strong>Note:</strong> This is a rough estimate only. Final price depends on site conditions, access, soil type, and materials. A free on-site visit gives you a fixed, accurate quote.
+          <strong>Note:</strong> This is a rough estimate only. Final price depends on property size, level of infestation, access, and areas to be treated. A free on-site inspection gives you a fixed, accurate quote.
         </p>
       </div>
 
@@ -185,11 +186,28 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
         Great news! We've reviewed your job details and prepared your <strong>final confirmed quote</strong>. Please find your PDF attached.
       </p>
       ${actionButtons}
-      <div style="background:#5A8F1C;border-radius:10px;padding:24px;text-align:center;margin:20px 0;">
-        <p style="color:#8CC63F;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Final Quote</p>
-        <p style="color:#ffffff;font-size:36px;font-weight:bold;margin:0 0 6px;">$${finalAmount.toLocaleString()}</p>
-        <p style="color:#8CC63F;font-size:12px;margin:0;">Fixed price · No hidden costs</p>
-      </div>
+      ${(() => {
+        const { subtotal, gst, total } = gstBreakdown(finalAmount);
+        return `<div style="background:#5A8F1C;border-radius:10px;padding:24px;margin:20px 0;">
+        <p style="color:#8CC63F;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 14px;text-align:center;">Final Quote</p>
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="color:#ffffff;">
+          <tr>
+            <td style="padding:4px 0;color:#DCEEB5;font-size:14px;">Subtotal</td>
+            <td style="padding:4px 0;text-align:right;font-size:14px;font-weight:bold;">${formatAud(subtotal)}</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 0;color:#DCEEB5;font-size:14px;">GST (10%)</td>
+            <td style="padding:4px 0;text-align:right;font-size:14px;font-weight:bold;">${formatAud(gst)}</td>
+          </tr>
+          <tr><td colspan="2" style="padding:6px 0;"><div style="height:1px;background:rgba(255,255,255,0.25);"></div></td></tr>
+          <tr>
+            <td style="padding:4px 0;font-size:16px;font-weight:bold;">Total (incl. GST)</td>
+            <td style="padding:4px 0;text-align:right;font-size:22px;font-weight:bold;">${formatAud(total)}</td>
+          </tr>
+        </table>
+        <p style="color:#8CC63F;font-size:12px;margin:14px 0 0;text-align:center;">Fixed price · No hidden costs</p>
+      </div>`;
+      })()}
     </div>
     <div style="background:#FBFDF4;padding:20px 32px;border:1px solid #DCEEB5;border-top:none;border-radius:0 0 10px 10px;text-align:center;">
       <p style="color:#9ca3af;font-size:11px;margin:0;">Hire a Pestie · Melbourne · Geelong · Bendigo · Ballarat</p>
@@ -200,7 +218,7 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
   await resend.emails.send({
     from: FROM_EMAIL,
     to: lead.email,
-    subject: `Your Final Quote from Hire a Pestie — $${finalAmount.toLocaleString()}`,
+    subject: `Your Final Quote from Hire a Pestie — ${formatAud(gstBreakdown(finalAmount).total)} incl. GST`,
     html,
     attachments: [{
       filename: `HireAPestie-FinalQuote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,
@@ -212,7 +230,7 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
 export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuote?: number }, address: string): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
@@ -231,7 +249,7 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
           ["Phone",    lead.phone],
           ["Email",    lead.email],
           ["Service",  lead.service],
-          ["Quote",    lead.finalQuote ? `$${lead.finalQuote.toLocaleString()}` : "—"],
+          ["Quote",    lead.finalQuote ? `${formatAud(gstBreakdown(lead.finalQuote).subtotal)} + GST ${formatAud(gstBreakdown(lead.finalQuote).gst)} = ${formatAud(gstBreakdown(lead.finalQuote).total)}` : "—"],
           ["Address",  address],
           ["Suburb",   lead.suburb ? `${lead.suburb}${lead.postcode ? " " + lead.postcode : ""}` : lead.postcode],
         ].filter(([, v]) => v && v !== "Not provided").map(([label, value], i) => `
@@ -247,7 +265,7 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
   await resend.emails.send({
     from: FROM_EMAIL,
     to: BUSINESS_EMAIL,
-    subject: `✓ Quote Accepted — ${lead.name ?? "Customer"} · $${lead.finalQuote?.toLocaleString() ?? "?"}`,
+    subject: `✓ Quote Accepted — ${lead.name ?? "Customer"} · ${lead.finalQuote ? `${formatAud(gstBreakdown(lead.finalQuote).total)} incl. GST` : "?"}`,
     html,
   });
 }
@@ -255,7 +273,7 @@ export async function sendAcceptedNotificationEmail(lead: QuoteLead & { finalQuo
 export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?: number }): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const html = `
@@ -274,7 +292,7 @@ export async function sendHelpNotificationEmail(lead: QuoteLead & { finalQuote?:
           ["Phone",   lead.phone],
           ["Email",   lead.email],
           ["Service", lead.service],
-          ["Quote",   lead.finalQuote ? `$${lead.finalQuote.toLocaleString()}` : "—"],
+          ["Quote",   lead.finalQuote ? `${formatAud(gstBreakdown(lead.finalQuote).subtotal)} + GST ${formatAud(gstBreakdown(lead.finalQuote).gst)} = ${formatAud(gstBreakdown(lead.finalQuote).total)}` : "—"],
         ].filter(([, v]) => v && v !== "Not provided").map(([label, value], i) => `
           <tr style="background:${i % 2 === 0 ? "#FFF4E5" : "#ffffff"};">
             <td style="padding:10px 12px;font-size:13px;color:#6b7280;width:35%;">${label}</td>
@@ -302,7 +320,7 @@ export async function sendEarlyLeadEmail(contact: {
 }): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const timestamp = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne" });
 
   const rows = [
@@ -348,7 +366,7 @@ export async function sendEarlyLeadEmail(contact: {
 export async function sendQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, leadId?: string): Promise<void> {
   const resend = getClient();
   const FROM_EMAIL     = process.env.POSTMARK_FROM_EMAIL ?? "Hire a Pestie <info@hireapestie.com.au>";
-  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? process.env.POSTMARK_FROM_EMAIL ?? "info@hireapestie.com.au";
+  const BUSINESS_EMAIL = process.env.ADMIN_EMAIL ?? "info@hireapestie.com.au";
   const estimate = isPestService(lead.service) ? calcPestEstimate(lead) : calcEstimate(lead);
   const attachment = {
     filename: `HireAPestie-Quote-${lead.name?.replace(/\s+/g, "-") ?? "Customer"}.pdf`,

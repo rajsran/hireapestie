@@ -123,6 +123,29 @@ async function _runMigrations(): Promise<void> {
   await sql`CREATE INDEX IF NOT EXISTS idx_applicants_created_at ON applicants(created_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_applicants_status ON applicants(status)`;
 
+  // Jobs — scheduled work converted from a lead/quote
+  await sql`
+    CREATE TABLE IF NOT EXISTS jobs (
+      id              TEXT PRIMARY KEY,
+      lead_id         TEXT REFERENCES quotes(id) ON DELETE SET NULL,
+      customer_name   TEXT,
+      customer_phone  TEXT,
+      customer_email  TEXT,
+      service         TEXT,
+      final_quote     NUMERIC,
+      address         TEXT NOT NULL,
+      scheduled_date  DATE NOT NULL,
+      scheduled_time  TEXT,
+      status          TEXT DEFAULT 'to_do',
+      notes           TEXT,
+      created_at      TIMESTAMPTZ DEFAULT NOW(),
+      updated_at      TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS idx_jobs_status         ON jobs(status)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_jobs_scheduled_date ON jobs(scheduled_date)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_jobs_lead_id        ON jobs(lead_id)`;
+
   // All ALTER TABLE migrations in parallel — safe since they're idempotent
   await Promise.all([
     sql`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS service TEXT`,

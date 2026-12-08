@@ -4,6 +4,7 @@ import { getLead, saveLead, savePdf } from "@/lib/leads";
 import { generateQuotePdf } from "@/lib/generateQuotePdf";
 import { sendFinalQuoteEmail } from "@/lib/sendQuoteEmail";
 import { shortenUrl } from "@/lib/shortenUrl";
+import { gstBreakdown, formatAud } from "@/lib/gst";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -89,7 +90,8 @@ export async function POST(req: NextRequest) {
               const t = bookingTime ? ` at ${bookingTime}` : "";
               bookingText = ` Your booking is confirmed for ${d}${t}.`;
             }
-            const smsBody = `Hi ${firstName}, your Hire a Pestie quote is $${finalAmount}.${bookingText}${linkText} Reply Y to accept or N to decline. Questions? Call us anytime!`;
+            const { subtotal, gst, total } = gstBreakdown(finalAmount);
+            const smsBody = `Hi ${firstName}, your Hire a Pestie quote: Subtotal ${formatAud(subtotal)} + GST ${formatAud(gst)} = Total ${formatAud(total)}.${bookingText}${linkText} Reply Y to accept or N to decline. Questions? Call us anytime!`;
             await sendSms(normalisePhone(lead.phone!), smsBody);
           })().catch(err => console.error("[send-quote] SMS failed:", err))
         : null,

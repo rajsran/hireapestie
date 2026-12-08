@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { listLeads, saveLead } from "@/lib/leads";
+import { gstBreakdown, formatAud } from "@/lib/gst";
 
 const STOP_KEYWORDS = new Set(["STOP", "UNSUBSCRIBE", "END", "QUIT"]);
 const CONFIRM_KEYWORDS = new Set(["Y", "YES", "CONFIRM", "ACCEPT"]);
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
         await saveLead({ ...lead, accepted: true, acceptedAt: new Date().toISOString() });
         await sendSms(
           phone,
-          `Great news! Your quote of $${lead.finalQuote} has been accepted. Our team will be in touch shortly to schedule your job. Thanks for choosing Hire a Pestie!`,
+          `Great news! Your quote of ${formatAud(gstBreakdown(lead.finalQuote!).total)} (incl. GST) has been accepted. Our team will be in touch shortly to schedule your job. Thanks for choosing Hire a Pestie!`,
         );
       }
     } else if (CANCEL_KEYWORDS.has(keyword)) {

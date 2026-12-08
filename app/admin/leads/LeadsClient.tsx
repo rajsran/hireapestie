@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Lead } from "@/lib/leads";
-import { ArrowLeft, Trash2, Phone, Mail, Users, ChevronDown, ChevronUp, SendHorizonal, CheckCircle2, Pencil, ChevronLeft, ChevronRight, MapPin, Ruler, DollarSign, FileText } from "lucide-react";
+import { gstBreakdown, formatAud } from "@/lib/gst";
+import { ArrowLeft, Trash2, Phone, Mail, Users, ChevronDown, ChevronUp, SendHorizonal, CheckCircle2, Pencil, ChevronLeft, ChevronRight, MapPin, Ruler, DollarSign, FileText, Briefcase } from "lucide-react";
 
 const SENDING_MESSAGES = [
   "📤 Sending the quote...",
@@ -80,6 +81,8 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
   const [amount, setAmount] = useState(lead.finalQuote ? String(lead.finalQuote) : "");
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("");
+  const [showConvert, setShowConvert] = useState(false);
+  const [convertedAt, setConvertedAt] = useState<string | null>(null);
 
   const [sending,  setSending]  = useState(false);
   const [sent,     setSent]     = useState(!!lead.quoteSentAt);
@@ -133,10 +136,13 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
     : null;
 
   const locationText = [lead.suburb, lead.postcode].filter(Boolean).join(" ");
+  const finalTotalText = lead.finalQuote
+    ? formatAud(gstBreakdown(lead.finalQuote).total)
+    : null;
   const priceLabel = lead.accepted
-    ? `Accepted · $${lead.finalQuote?.toLocaleString()}`
-    : lead.finalQuote
-      ? `Final · $${lead.finalQuote.toLocaleString()}`
+    ? `Accepted · ${finalTotalText} incl. GST`
+    : finalTotalText
+      ? `Final · ${finalTotalText} incl. GST`
       : estimateText
         ? `Est. ${estimateText}`
         : null;
@@ -252,7 +258,9 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
               {lead.size          && <Detail label="Size"       value={lead.size} />}
               {lead.timeline      && <Detail label="Timeline"   value={lead.timeline} />}
               {estimateText       && <Detail label="Est. Price" value={estimateText} />}
-              {lead.finalQuote    && <Detail label="Final Quote" value={`$${lead.finalQuote.toLocaleString()}`} />}
+              {lead.finalQuote    && <Detail label="Subtotal"      value={formatAud(gstBreakdown(lead.finalQuote).subtotal)} />}
+              {lead.finalQuote    && <Detail label="GST (10%)"     value={formatAud(gstBreakdown(lead.finalQuote).gst)} />}
+              {lead.finalQuote    && <Detail label="Total incl GST" value={formatAud(gstBreakdown(lead.finalQuote).total)} />}
             </div>
           )}
 
@@ -315,19 +323,33 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
           {/* Edit / Send panel */}
           <div className="pt-1">
             {!showEdit ? (
-              <button
-                onClick={() => setShowEdit(true)}
-                className="flex items-center gap-1.5 text-xs font-semibold text-orange-500 hover:text-orange-600 transition-colors"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                {sent ? "Send updated quote" : "Enter final quote & send PDF"}
-              </button>
+              <div className="flex items-center gap-4 flex-wrap">
+                <button
+                  onClick={() => setShowEdit(true)}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-orange-500 hover:text-orange-600 transition-colors"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  {sent ? "Send updated quote" : "Enter final quote & send PDF"}
+                </button>
+                <button
+                  onClick={() => setShowConvert(true)}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:text-violet-900 transition-colors"
+                >
+                  <Briefcase className="w-3.5 h-3.5" />
+                  {convertedAt ? "Convert to another job" : "Convert to Job"}
+                </button>
+                {convertedAt && (
+                  <span className="text-[11px] text-green-600 flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Job created
+                  </span>
+                )}
+              </div>
             ) : (
               <div className="bg-gray-50 rounded-xl p-3 space-y-3 border border-gray-100">
 
                 {/* Final amount */}
                 <div className="flex flex-col gap-1">
-                  <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Final Quote Amount</span>
+                  <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Final Quote Amount <span className="normal-case text-gray-300">(ex-GST)</span></span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-gray-500">$</span>
                     <input
@@ -339,6 +361,18 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
                       className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
                     />
                   </div>
+                  {(() => {
+                    const parsed = parseFloat(amount);
+                    if (!parsed || parsed <= 0) return null;
+                    const { subtotal, gst, total } = gstBreakdown(parsed);
+                    return (
+                      <div className="mt-1 bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs space-y-1">
+                        <div className="flex justify-between text-gray-500"><span>Subtotal</span><span>{formatAud(subtotal)}</span></div>
+                        <div className="flex justify-between text-gray-500"><span>GST (10%)</span><span>{formatAud(gst)}</span></div>
+                        <div className="flex justify-between font-bold text-gray-900 pt-1 border-t border-gray-100"><span>Total incl GST</span><span>{formatAud(total)}</span></div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Booking date & time */}
@@ -401,6 +435,141 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
           )}
         </div>
       )}
+
+      {showConvert && (
+        <ConvertJobModal
+          lead={lead}
+          onClose={() => setShowConvert(false)}
+          onCreated={() => { setShowConvert(false); setConvertedAt(new Date().toISOString()); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ConvertJobModal({ lead, onClose, onCreated }: {
+  lead: Lead;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [address, setAddress] = useState(lead.address ?? [lead.suburb, lead.postcode].filter(Boolean).join(", "));
+  const [scheduledDate, setScheduledDate] = useState("");
+  const [scheduledTime, setScheduledTime] = useState("");
+  const [notes, setNotes] = useState("");
+  const [notify, setNotify] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit() {
+    if (!address.trim()) { setError("Enter the service address"); return; }
+    if (!scheduledDate) { setError("Pick a date"); return; }
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadId: lead.id,
+          address: address.trim(),
+          scheduledDate,
+          scheduledTime: scheduledTime || undefined,
+          notes: notes || undefined,
+          notify,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "Failed to create job");
+      } else {
+        onCreated();
+      }
+    } catch {
+      setError("Network error — please try again");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-2">
+          <Briefcase className="w-5 h-5 text-violet-700" />
+          <h3 className="text-base font-bold text-ink-900">Convert to Job</h3>
+        </div>
+        <p className="text-xs text-ink-500">Create a scheduled job for <strong>{lead.name ?? "this lead"}</strong>.</p>
+
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Service Address</label>
+          <input
+            type="text"
+            value={address}
+            onChange={e => setAddress(e.target.value)}
+            placeholder="e.g. 12 Smith St, Alfredton VIC 3350"
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Date</label>
+          <input
+            type="date"
+            value={scheduledDate}
+            onChange={e => setScheduledDate(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Time <span className="normal-case text-gray-300">(optional)</span></label>
+          <select
+            value={scheduledTime}
+            onChange={e => setScheduledTime(e.target.value)}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white"
+          >
+            <option value="">Select time</option>
+            {["9:00 AM","10:00 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM"].map(t => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Internal Notes <span className="normal-case text-gray-300">(optional)</span></label>
+          <textarea
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            rows={2}
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white resize-none"
+          />
+        </div>
+
+        <label className="flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+          <input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} className="accent-violet-600" />
+          Notify customer by SMS & email
+        </label>
+
+        {error && <p className="text-xs text-red-500">{error}</p>}
+
+        <div className="flex gap-2 pt-2">
+          <button
+            onClick={submit}
+            disabled={submitting}
+            className="flex-1 flex items-center justify-center gap-1.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white text-xs font-bold rounded-lg py-2.5 transition-colors"
+          >
+            <Briefcase className="w-3.5 h-3.5" />
+            {submitting ? "Creating…" : "Create Job"}
+          </button>
+          <button
+            onClick={onClose}
+            disabled={submitting}
+            className="px-3 text-xs text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
