@@ -61,14 +61,14 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
       ${leadId ? `
       <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:10px;">
         <tr>
-          <td align="center" bgcolor="#F58A1F" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
+          <td align="center" bgcolor="#3C9E1A" style="border-radius:999px;border:2px solid #2C8212;padding:0;">
             <a href="${BASE_URL}/quote/accept?lead=${leadId}" style="display:block;padding:16px 24px;color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">&#10003; Accept Quote</a>
           </td>
         </tr>
       </table>
       <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:20px;">
         <tr>
-          <td align="center" bgcolor="#ffffff" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
+          <td align="center" bgcolor="#ffffff" style="border-radius:999px;border:2px solid #2C8212;padding:0;">
             <a href="${BASE_URL}/quote/help?lead=${leadId}" style="display:block;padding:16px 24px;color:#1E2328;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">? Need Help</a>
           </td>
         </tr>
@@ -89,7 +89,7 @@ function buildCustomerHtml(lead: QuoteLead, estimate: { low: number; high: numbe
 
       ${leadId ? "" : `
       <div style="text-align:center;margin:24px 0;">
-        <a href="tel:0448163783" style="display:inline-block;background:#F58A1F;border:2px solid #1E2328;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:bold;font-size:14px;width:220px;">
+        <a href="tel:0448163783" style="display:inline-block;background:#3C9E1A;border:2px solid #2C8212;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:bold;font-size:14px;width:220px;">
           Call 0448 163 783
         </a>
       </div>`}
@@ -156,14 +156,14 @@ export async function sendFinalQuoteEmail(lead: QuoteLead, pdfBuffer: Buffer, fi
     <p style="color:#374151;font-size:14px;margin:20px 0 14px;">Ready to go ahead? Use the buttons below:</p>
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:10px;">
       <tr>
-        <td align="center" bgcolor="#F58A1F" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
+        <td align="center" bgcolor="#3C9E1A" style="border-radius:999px;border:2px solid #2C8212;padding:0;">
           <a href="${acceptUrl}" style="display:block;padding:16px 24px;color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">&#10003; Accept Quote</a>
         </td>
       </tr>
     </table>
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:24px;">
       <tr>
-        <td align="center" bgcolor="#ffffff" style="border-radius:999px;border:2px solid #1E2328;padding:0;">
+        <td align="center" bgcolor="#ffffff" style="border-radius:999px;border:2px solid #2C8212;padding:0;">
           <a href="${helpUrl}" style="display:block;padding:16px 24px;color:#1E2328;font-weight:bold;font-size:16px;text-decoration:none;font-family:Arial,sans-serif;text-align:center;">? Need Help</a>
         </td>
       </tr>

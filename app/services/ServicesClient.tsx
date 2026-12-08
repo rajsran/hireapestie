@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Phone, Check, HardHat, Search, Home, Building2, Bug, FileText, ArrowRight } from "lucide-react";
 import QuoteChat from "@/components/QuoteChat";
+import { PageHero, PestStrip, GoodbyeBanner } from "@/components/brand";
 
 const services = [
   {
@@ -94,21 +95,17 @@ export default function ServicesClient() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="pt-28 pb-10 bg-dots border-b-4 border-ink-900">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <p className="text-violet-700 text-xs font-bold tracking-widest uppercase mb-3">Our Top Services</p>
-          <h1 className="font-display font-bold text-4xl md:text-6xl text-ink-900 leading-tight mb-4">
-            Pest problems need <span className="mark-orange text-violet-700">experts like us</span>
-          </h1>
-          <p className="text-ink-500 text-base md:text-lg leading-relaxed max-w-xl mx-auto">
-            Five specialist services. One trusted team. Serving Melbourne, Geelong, Bendigo and Ballarat.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Our Top Services"
+        title="Pest problems need"
+        accent="experts like us"
+        text="Five specialist services. One trusted team. Serving Melbourne, Geelong, Bendigo and Ballarat."
+        image="/service-residential.jpg"
+      />
+      <div className="pb-6"><PestStrip /></div>
 
       {/* Sticky tab nav */}
-      <div className="sticky top-[57px] md:top-[68px] z-40 bg-white border-b-2 border-ink-900">
+      <div className="sticky top-[68px] md:top-[76px] z-40 bg-white/95 backdrop-blur border-y border-violet-100 shadow-sm">
         <div className="max-w-7xl mx-auto flex overflow-x-auto gap-1 px-4 py-2 md:justify-center" style={{ scrollbarWidth: "none" }}>
           {services.map(({ id, Icon, title }) => {
             const isActive = active === id;
@@ -143,7 +140,7 @@ export default function ServicesClient() {
                 {"image" in s && s.image ? (
                   <div className={`relative w-full aspect-[16/10] md:aspect-auto overflow-hidden bg-navy-800 ${panelFirst ? "md:order-1" : "md:order-2"}`}>
                     <Image src={s.image} alt={s.title} fill className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" priority={i === 0} />
-                    <span className="absolute top-4 left-4 flex items-center gap-2 bg-white border-2 border-ink-900 rounded-full pl-1.5 pr-3 py-1 shadow-[2px_2px_0_0_#1E2328]">
+                    <span className="absolute top-4 left-4 flex items-center gap-2 bg-white border border-violet-100 rounded-full pl-1.5 pr-3 py-1 shadow-card">
                       <span className="w-7 h-7 rounded-full bg-violet-400 flex items-center justify-center"><s.Icon className="w-4 h-4 text-navy-900" /></span>
                       <span className="text-ink-900 text-xs font-bold">0{i + 1}</span>
                     </span>
@@ -171,7 +168,7 @@ export default function ServicesClient() {
 
                   <p className="text-ink-500 text-sm md:text-base leading-relaxed mb-4">{s.desc}</p>
 
-                  <div className="inline-flex items-center gap-2 bg-accent-50 border-2 border-ink-900 rounded-xl px-3 py-2 mb-5 self-start">
+                  <div className="inline-flex items-center gap-2 bg-accent-50 border border-violet-100 rounded-xl px-3 py-2 mb-5 self-start">
                     <span className="text-[10px] font-bold text-accent-700 uppercase tracking-widest">Pricing</span>
                     <span className="text-sm font-semibold text-ink-900">Free, no-obligation quote</span>
                   </div>
@@ -199,7 +196,7 @@ export default function ServicesClient() {
                     </button>
                     <a
                       href="tel:0448163783"
-                      className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-ink-900 text-ink-900 text-sm font-semibold rounded-2xl hover:bg-violet-50 transition-all"
+                      className="flex items-center justify-center gap-2 px-4 py-3 border border-violet-100 text-ink-900 text-sm font-semibold rounded-2xl hover:bg-violet-50 transition-all"
                     >
                       <Phone className="w-4 h-4" />
                       <span className="hidden md:inline">0448 163 783</span>
@@ -242,6 +239,8 @@ export default function ServicesClient() {
           </div>
         </div>
       </section>
+
+      <GoodbyeBanner />
 
       <QuoteChat isOpen={quoteOpen} onClose={() => setQuoteOpen(false)} />
     </>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Phone, ShieldCheck, Leaf, Clock, MapPin, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Leaf, Clock, ArrowRight, CheckCircle2 } from "lucide-react";
 import { SUBURBS, getSuburb } from "@/lib/suburbs";
+import { PageHero, PestStrip, GoodbyeBanner } from "@/components/brand";
 
 const BASE = "https://hireapestie.com.au";
 
@@ -104,34 +105,15 @@ export default async function SuburbPage({ params }: { params: Promise<{ suburb:
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero */}
-      <section className="pt-28 pb-14 bg-dots border-b-4 border-ink-900">
-        <div className="max-w-5xl mx-auto px-6">
-          <nav className="text-sm text-ink-500 mb-4" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-violet-700">Home</Link>
-            <span className="mx-2">/</span>
-            <Link href="/services" className="hover:text-violet-700">Services</Link>
-            <span className="mx-2">/</span>
-            <span className="text-ink-900 font-medium">Pest Control {s.name}</span>
-          </nav>
-          <p className="text-violet-700 text-xs font-bold tracking-widest uppercase mb-3 flex items-center gap-2">
-            <MapPin className="w-4 h-4" /> {s.region}
-          </p>
-          <h1 className="font-display font-bold text-4xl md:text-6xl text-ink-900 mb-4 leading-tight">
-            Pest Control <span className="mark-orange text-violet-700">{s.name}</span>
-          </h1>
-          <p className="text-ink-700 text-lg md:text-xl max-w-2xl mb-6">{s.tagline}</p>
-          <p className="text-ink-500 text-base max-w-2xl mb-8">{s.intro}</p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link href="/#quote" className="px-7 py-3 bg-accent-500 text-white font-bold rounded-full text-sm inline-flex items-center justify-center gap-2 hover:bg-accent-600 transition-colors">
-              Get a Free Quote <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a href="tel:0448163783" className="px-7 py-3 border-2 border-ink-900 text-ink-900 font-bold rounded-full text-sm inline-flex items-center justify-center gap-2 bg-white hover:bg-violet-50 transition-colors">
-              <Phone className="w-4 h-4" /> 0448 163 783
-            </a>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={s.region}
+        title="Pest Control"
+        accent={s.name}
+        text={s.tagline}
+        image="/hero-van-home.jpg"
+      />
+      <PestStrip />
+      <p className="max-w-3xl mx-auto px-5 pt-8 text-center text-ink-500">{s.intro}</p>
 
       {/* Why us */}
       <section className="py-14 bg-white">
@@ -141,8 +123,8 @@ export default async function SuburbPage({ params }: { params: Promise<{ suburb:
             { Icon: Leaf,        title: "Eco-Friendly",       desc: "Family and pet-safe products, chosen for your home." },
             { Icon: Clock,       title: "Fast Response",      desc: "Same-week bookings across the region, 24/7 callouts." },
           ].map(({ Icon, title, desc }) => (
-            <div key={title} className="p-5 bg-white border-2 border-ink-900 rounded-2xl shadow-card">
-              <div className="w-10 h-10 bg-violet-400 border-2 border-ink-900 rounded-xl flex items-center justify-center mb-3">
+            <div key={title} className="p-5 bg-white border border-violet-100 rounded-2xl shadow-card">
+              <div className="w-10 h-10 bg-violet-400 border border-violet-100 rounded-xl flex items-center justify-center mb-3">
                 <Icon className="w-5 h-5 text-navy-900" />
               </div>
               <h2 className="font-display font-bold text-lg text-ink-900 mb-1">{title}</h2>
@@ -153,7 +135,7 @@ export default async function SuburbPage({ params }: { params: Promise<{ suburb:
       </section>
 
       {/* Services */}
-      <section className="py-14 bg-violet-50/40 border-y-2 border-ink-900/10">
+      <section className="py-14 bg-violet-50/40 border-y border-violet-100">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="font-display font-bold text-3xl md:text-4xl text-ink-900 mb-2">
             Pest control services we offer in {s.name}
@@ -161,7 +143,7 @@ export default async function SuburbPage({ params }: { params: Promise<{ suburb:
           <p className="text-ink-500 mb-8 max-w-2xl">Everything you need from a local pest control team — all under one roof.</p>
           <div className="grid md:grid-cols-2 gap-4">
             {SERVICES.map(({ title, desc }) => (
-              <div key={title} className="flex gap-3 p-5 bg-white border-2 border-ink-900 rounded-2xl">
+              <div key={title} className="flex gap-3 p-5 bg-white border border-violet-100 rounded-2xl">
                 <CheckCircle2 className="w-5 h-5 text-violet-700 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-semibold text-ink-900 mb-1">{title}</h3>
@@ -193,21 +175,7 @@ export default async function SuburbPage({ params }: { params: Promise<{ suburb:
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 bg-navy-800">
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <h2 className="font-display font-bold text-3xl md:text-4xl text-white mb-3">
-            Ready to say goodbye to pests in {s.name}?
-          </h2>
-          <p className="text-white/70 mb-6">Free quotes, no obligation. Our team gets back to you in minutes.</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/#quote" className="px-7 py-3 bg-accent-500 text-white font-bold rounded-full text-sm">Get a Free Quote</Link>
-            <a href="tel:0448163783" className="inline-flex items-center justify-center gap-2 px-7 py-3 border-2 border-white/40 text-white font-semibold rounded-full text-sm hover:border-white transition-colors">
-              <Phone className="w-4 h-4" /> Call 0448 163 783
-            </a>
-          </div>
-        </div>
-      </section>
+      <GoodbyeBanner title={`Say goodbye to pests in ${s.name}!`} text="Free quotes, no obligation." />
     </>
   );
 }

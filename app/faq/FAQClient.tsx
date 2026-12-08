@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Phone } from "lucide-react";
+import { ChevronDown} from "lucide-react";
+import { PageHero, GoodbyeBanner } from "@/components/brand";
 
 const faqs = [
   {
@@ -71,22 +72,13 @@ export default function FAQPage() {
         }}
       />
 
-      {/* Header */}
-      <section className="pt-28 pb-12 bg-dots border-b-4 border-ink-900">
-        <div className="max-w-3xl mx-auto px-6">
-          <p className="text-violet-700 text-sm font-bold tracking-widest uppercase mb-3">FAQ</p>
-          <h1 className="font-display font-bold text-4xl md:text-6xl text-ink-900 mb-4">
-            Got questions? <span className="mark-orange text-violet-700">We&apos;ve got answers.</span>
-          </h1>
-          <p className="text-ink-500 text-lg">
-            Everything you need to know about pest control with Hire a Pestie. Can&apos;t find your answer?{" "}
-            <Link href="/contact" className="text-violet-700 hover:underline font-semibold">
-              Get in touch
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="FAQ"
+        title="Got questions?"
+        accent="We've got answers."
+        text="Everything you need to know about pest control with Hire a Pestie."
+        image="/service-inspection.jpg"
+      />
 
       {/* Accordion */}
       <section className="py-14 bg-white">
@@ -96,7 +88,7 @@ export default function FAQPage() {
             return (
               <div
                 key={i}
-                className={`border-2 border-ink-900 rounded-2xl overflow-hidden transition-colors ${isOpen ? "bg-violet-50 shadow-card" : "bg-white"}`}
+                className={`border border-violet-100 rounded-2xl overflow-hidden transition-colors ${isOpen ? "bg-violet-50 shadow-card" : "bg-white"}`}
               >
                 <button
                   className="w-full flex items-center justify-between gap-4 px-5 md:px-6 py-4 md:py-5 text-left"
@@ -112,7 +104,7 @@ export default function FAQPage() {
                 {isOpen && (
                   <div
                     id={`faq-panel-${i}`}
-                    className="px-5 md:px-6 pb-5 text-ink-700 text-sm md:text-base leading-relaxed border-t-2 border-ink-900/10 pt-4"
+                    className="px-5 md:px-6 pb-5 text-ink-700 text-sm md:text-base leading-relaxed border-t border-violet-100 pt-4"
                   >
                     {faq.a}
                   </div>
@@ -123,32 +115,11 @@ export default function FAQPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 bg-navy-800 border-t-4 border-violet-400 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-violet-400 rounded-full opacity-20 translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-        <div className="max-w-3xl mx-auto px-6 text-center relative z-10">
-          <h2 className="font-display font-bold text-3xl md:text-4xl text-white mb-4">
-            Ready to evict the uninvited guests?
-          </h2>
-          <p className="text-white/70 text-base mb-8">
-            Get a free quote in minutes. No obligation. Don&apos;t let pests ruin your party!
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/"
-              className="px-8 py-4 bg-accent-500 text-white font-bold rounded-full text-sm"
-            >
-              Get a Free Quote
-            </Link>
-            <a
-              href="tel:0448163783"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-white/40 text-white font-semibold rounded-full text-sm hover:border-white transition-colors"
-            >
-              <Phone className="w-4 h-4" /> Call 0448 163 783
-            </a>
-          </div>
-        </div>
-      </section>
+      <p className="text-center text-ink-500 px-5 -mt-6">
+        Can&apos;t find your answer?{" "}
+        <Link href="/contact" className="text-violet-700 font-semibold hover:underline">Get in touch</Link>.
+      </p>
+      <GoodbyeBanner title="Ready to evict the uninvited guests?" text="Get a free quote in minutes. No obligation." />
     </>
   );
 }

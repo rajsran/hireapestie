@@ -4,6 +4,7 @@ import BlogCover from "@/components/BlogCover";
 import { ArrowRight } from "lucide-react";
 import { posts, formatDate } from "@/lib/blog";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { PageHero, GoodbyeBanner } from "@/components/brand";
 
 const DESC =
   "Pest control tips, advice and news from Hire a Pestie — inspections, pre-construction termite protection, pest-proofing your home and keeping your business pest-free.";
@@ -19,17 +20,13 @@ export default function BlogPage() {
   return (
     <>
       <BreadcrumbJsonLd trail={[{ name: "Blog", path: "/blog" }]} />
-      <section className="pt-28 pb-10 bg-dots border-b-4 border-ink-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <p className="text-violet-700 text-xs font-bold tracking-widest uppercase mb-3">Blog</p>
-          <h1 className="font-display font-bold text-4xl md:text-6xl text-ink-900 mb-3">
-            Pest advice, <span className="mark-orange text-violet-700">straight from the pros</span>
-          </h1>
-          <p className="text-ink-500 text-base md:text-lg max-w-2xl">
-            Practical tips to keep your home and business pest-free.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Blog"
+        title="Pest advice,"
+        accent="straight from the pros"
+        text="Practical tips to keep your home and business pest-free."
+        image="/blog-mosquito-control.jpg"
+      />
 
       <section className="py-12 bg-white">
         <div className="max-w-7xl mx-auto px-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -37,11 +34,11 @@ export default function BlogPage() {
             <Link
               key={p.slug}
               href={`/blog/${p.slug}`}
-              className="group flex flex-col bg-white border-2 border-ink-900 rounded-2xl overflow-hidden shadow-card hover:-translate-y-0.5 transition-transform"
+              className="group flex flex-col bg-white border border-violet-100 rounded-2xl overflow-hidden shadow-card hover:-translate-y-0.5 transition-transform"
             >
-              <div className="relative aspect-[16/10] bg-violet-50 border-b-2 border-ink-900">
+              <div className="relative aspect-[16/10] bg-violet-50 border-b border-violet-100">
                 <BlogCover post={p} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
-                <span className="absolute top-3 left-3 bg-white border-2 border-ink-900 rounded-full px-3 py-0.5 text-[11px] font-bold text-ink-900">
+                <span className="absolute top-3 left-3 bg-white border border-violet-100 rounded-full px-3 py-0.5 text-[11px] font-bold text-ink-900">
                   {p.category}
                 </span>
               </div>
@@ -57,6 +54,7 @@ export default function BlogPage() {
           ))}
         </div>
       </section>
+      <GoodbyeBanner />
     </>
   );
 }

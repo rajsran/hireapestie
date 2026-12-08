@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ProjectsClient from './ProjectsClient';
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { PageHero, GoodbyeBanner } from "@/components/brand";
 
 const TITLE = "Projects | Real Pest Control Jobs Across Melbourne & Victoria";
 const DESC =
@@ -26,9 +27,17 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="pt-20">
+    <>
       <BreadcrumbJsonLd trail={[{ name: "Projects", path: "/projects" }]} />
+      <PageHero
+        eyebrow="Portfolio"
+        title="Our"
+        accent="Projects"
+        text="Real work by Hire a Pestie — pest control and inspections across Melbourne, Geelong, Bendigo and Ballarat."
+        image="/service-preconstruction.jpg"
+      />
       <ProjectsClient />
-    </div>
+      <GoodbyeBanner />
+    </>
   );
 }

@@ -3,19 +3,14 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Project } from "@/lib/projects";
-import { X, ChevronLeft, ChevronRight, FolderOpen, Hammer } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, FolderOpen, Bug } from "lucide-react";
 
 const LOADING_MSGS = [
-  "Laying the groundwork...",
-  "Pouring digital concrete...",
-  "Measuring twice, loading once...",
-  "Shovelling up your projects...",
-  "Mixing the perfect batch...",
-  "Almost ready to break ground...",
-  "Fetching the blueprints...",
-  "Landscaping your screen...",
-  "Smoothing out the edges...",
-  "Compacting the data...",
+  "Checking the skirting boards...",
+  "Looking under the sink...",
+  "Chasing away the last bug...",
+  "Packing the spray gear...",
+  "Almost pest-free...",
 ];
 
 function blobSrc(url: string) {
@@ -42,7 +37,7 @@ function LoadingDialog({ msg }: { msg: string }) {
     <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none">
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 px-8 py-7 flex flex-col items-center gap-4 max-w-xs w-full mx-4 pointer-events-auto">
         <div className="w-14 h-14 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center">
-          <Hammer className="w-6 h-6 text-violet-600 animate-bounce" />
+          <Bug className="w-6 h-6 text-violet-600 animate-bounce" />
         </div>
         <div className="text-center">
           <p className="font-bold text-ink-900 text-sm mb-1">Loading Projects</p>
@@ -217,18 +212,6 @@ export default function ProjectsClient() {
   return (
     <>
       <section className="max-w-7xl mx-auto px-4 py-6">
-        <div className="text-center mb-6">
-          <p className="text-xs font-bold text-violet-600 uppercase tracking-widest mb-1">
-            Portfolio
-          </p>
-          <h1 className="text-3xl font-extrabold text-ink-900 mb-1">
-            Our Projects
-          </h1>
-          <p className="text-gray-500 text-sm max-w-xl mx-auto">
-            Real work by Hire a Pestie — pest control and inspections across Melbourne, Geelong, Bendigo and Ballarat.
-          </p>
-        </div>
-
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
