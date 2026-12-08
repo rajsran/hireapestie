@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, Phone, Mail, ChevronRight, MapPin, Home, Bug, Info, BookOpen, HelpCircle } from "lucide-react";
+import { BrandLogo } from "@/components/brand";
 
 const links = [
   { href: "/", label: "Home", Icon: Home },
@@ -54,65 +54,61 @@ export default function Navbar() {
     <>
       <nav
         aria-label="Main"
-        className={`fixed top-0 left-0 right-0 z-50 bg-white border-b-4 border-violet-400 transition-shadow ${scrolled || open ? "shadow-[0_4px_0_0_rgba(30,35,40,0.08)]" : ""}`}
+        className={`header-sky fixed top-0 left-0 right-0 z-50 transition-shadow ${scrolled || open ? "shadow-card" : ""}`}
       >
-        {/* ── Desktop bar ── */}
-        <div className="hidden md:flex max-w-7xl mx-auto px-4 py-2.5 items-center justify-between gap-6">
-          <Link href="/" className="flex items-center shrink-0" aria-label="Hire a Pestie — home">
-            <Image src="/logo.png" alt="Hire a Pestie" width={160} height={48} className="h-12 w-auto object-contain" priority />
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-[68px] md:h-[76px] flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 min-w-0" aria-label="Hire a Pestie — home">
+            <BrandLogo />
           </Link>
-          <div className="flex items-center gap-1 lg:gap-2">
+
+          {/* Desktop links */}
+          <div className="hidden lg:flex items-center gap-1">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`px-3 py-2 rounded-full text-sm font-semibold tracking-wide transition-colors ${
+                className={`px-3 py-2 rounded-full text-sm font-semibold transition-colors ${
                   isActive(l.href)
-                    ? "bg-violet-50 text-violet-700 underline underline-offset-8 decoration-4 decoration-accent-500"
-                    : "text-ink-700 hover:bg-violet-50 hover:text-violet-700"
+                    ? "text-violet-700 underline underline-offset-8 decoration-[3px] decoration-violet-400"
+                    : "text-ink-900 hover:bg-white/70 hover:text-violet-700"
                 }`}
               >
                 {l.label}
               </Link>
             ))}
-            <a href={PHONE_HREF} className="ml-2 flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-500 text-white font-bold text-sm">
+            <a href={PHONE_HREF} className="ml-3 flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent-500 text-white font-bold text-sm">
               <Phone className="w-4 h-4" /> {PHONE_TEXT}
             </a>
           </div>
-        </div>
 
-        {/* ── Mobile bar ── */}
-        <div className="md:hidden flex items-center px-3 py-2 gap-2">
-          <button
-            className="flex items-center justify-center shrink-0 w-11 h-11 -ml-1 rounded-full hover:bg-violet-50 active:bg-violet-100"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            {open ? <X className="w-7 h-7 text-ink-900" /> : <Menu className="w-7 h-7 text-ink-900" />}
-          </button>
-
-          <Link href="/" className="flex-1 flex items-center justify-center" aria-label="Hire a Pestie — home">
-            <Image src="/logo.png" alt="Hire a Pestie" width={120} height={40} className="h-10 w-auto object-contain" priority />
-          </Link>
-
-          <a
-            href={PHONE_HREF}
-            aria-label={`Call us on ${PHONE_TEXT}`}
-            className="shrink-0 flex items-center justify-center w-11 h-11 rounded-full bg-accent-500 text-white"
-          >
-            <Phone className="w-5 h-5" />
-          </a>
+          {/* Phone / tablet: call + menu */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <a
+              href={PHONE_HREF}
+              aria-label={`Call us on ${PHONE_TEXT}`}
+              className="flex items-center justify-center w-[52px] h-[52px] rounded-full bg-accent-500 text-white"
+            >
+              <Phone className="w-6 h-6 fill-white" />
+            </a>
+            <button
+              className="flex items-center justify-center w-11 h-11 rounded-full text-ink-900 hover:bg-white/70"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              {open ? <X className="w-10 h-10" strokeWidth={2.6} /> : <Menu className="w-10 h-10" strokeWidth={2.6} />}
+            </button>
+          </div>
         </div>
       </nav>
 
       {/* ── Mobile menu ── */}
       {open && (
-        <div className="md:hidden fixed inset-0 z-40" id="mobile-menu">
+        <div className="lg:hidden fixed inset-0 z-40" id="mobile-menu">
           <button className="absolute inset-0 bg-ink-900/50" onClick={() => setOpen(false)} aria-label="Close menu" tabIndex={-1} />
-          <div className="absolute top-[60px] left-0 right-0 max-h-[calc(100dvh-60px)] overflow-y-auto bg-white border-b-4 border-ink-900 rounded-b-3xl pt-2 pb-5 px-4">
+          <div className="absolute top-[68px] md:top-[76px] left-0 right-0 max-h-[calc(100dvh-76px)] overflow-y-auto bg-white border-b border-violet-100 rounded-b-3xl pt-2 pb-5 px-4">
             <ul>
               {links.map((l) => (
                 <li key={l.href}>
@@ -136,7 +132,7 @@ export default function Navbar() {
               </a>
               <a
                 href="mailto:info@hireapestie.com.au"
-                className="flex items-center justify-center gap-2 min-h-[48px] rounded-full bg-white border-2 border-ink-900 text-ink-900 font-semibold text-sm"
+                className="flex items-center justify-center gap-2 min-h-[48px] rounded-full bg-white border border-violet-100 text-ink-900 font-semibold text-sm"
               >
                 <Mail className="w-4 h-4" /> info@hireapestie.com.au
               </a>

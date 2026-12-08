@@ -1,75 +1,54 @@
 "use client";
 
 import { Phone, MapPin, Clock, Mail } from "lucide-react";
+import { PageHero, PestStrip, SectionTitle, GoodbyeBanner } from "@/components/brand";
+
+const details = [
+  { Icon: Phone,  label: "Phone",          main: "0448 163 783",            sub: "Tap to call us",               href: "tel:0448163783" },
+  { Icon: Mail,   label: "Email",          main: "info@hireapestie.com.au", sub: "Send us your enquiry",         href: "mailto:info@hireapestie.com.au" },
+  { Icon: MapPin, label: "Address",        main: "Bonnie Brook VIC 3335",   sub: "Servicing all Melbourne suburbs" },
+  { Icon: Clock,  label: "Business Hours", main: "Monday – Friday",         sub: "8:00 am – 4:00 pm" },
+];
 
 export default function ContactClient() {
   return (
     <>
-      {/* Header */}
-      <section className="pt-32 pb-16 bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <p className="text-violet-600 text-sm font-semibold tracking-widest uppercase mb-3">Get In Touch</p>
-          <h1 className="font-display font-black text-5xl md:text-6xl text-ink-900 mb-4">Contact Us</h1>
-          <p className="text-ink-500 text-lg max-w-2xl">
-            Ready for a free quote? Give us a call or send us a message and we&apos;ll get back to you fast.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Get In Touch"
+        title="Contact"
+        accent="Hire a Pestie"
+        text="Ready for a free quote? Give us a call or send us a message and we'll get back to you fast."
+        image="/hero-van-home.jpg"
+      />
 
-      {/* Contact details */}
-      <section className="py-16 bg-white">
-        <div className="max-w-3xl mx-auto px-6">
-          <h2 className="font-display font-bold text-2xl text-ink-900 mb-8">Contact Details</h2>
-          <ul className="space-y-6">
-            <li className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
-                <Phone className="w-5 h-5 text-violet-600" />
-              </div>
-              <div>
-                <p className="text-ink-300 text-xs uppercase tracking-widest mb-1">Phone</p>
-                <a href="tel:0448163783" className="text-ink-900 font-semibold hover:text-violet-600 transition-colors block">0448 163 783</a>
-              </div>
-            </li>
-            <li className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
-                <MapPin className="w-5 h-5 text-violet-600" />
-              </div>
-              <div>
-                <p className="text-ink-300 text-xs uppercase tracking-widest mb-1">Address</p>
-                <p className="text-ink-900 font-semibold">Bonnie Brook VIC 3335</p>
-                <p className="text-ink-500">Servicing all Melbourne suburbs</p>
-              </div>
-            </li>
-            <li className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5 text-violet-600" />
-              </div>
-              <div>
-                <p className="text-ink-300 text-xs uppercase tracking-widest mb-1">Business Hours</p>
-                <p className="text-ink-900 font-semibold">Monday – Friday</p>
-                <p className="text-ink-500">8:00 am – 4:00 pm</p>
-              </div>
-            </li>
-            <li className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
-                <Mail className="w-5 h-5 text-violet-600" />
-              </div>
-              <div>
-                <p className="text-ink-300 text-xs uppercase tracking-widest mb-1">Email</p>
-                <a href="mailto:info@hireapestie.com.au" className="text-ink-900 font-semibold hover:text-violet-600 transition-colors block">info@hireapestie.com.au</a>
-              </div>
-            </li>
-          </ul>
-
-          {/* Map placeholder */}
-          <div className="mt-10 aspect-video rounded-2xl overflow-hidden bg-white border border-gray-200 flex items-center justify-center shadow-card">
-            <div className="text-center text-ink-300">
-              <MapPin className="w-8 h-8 mx-auto mb-2" />
-              <p className="text-sm">Bonnie Brook VIC 3335</p>
-            </div>
+      <section className="bg-white pt-8 md:pt-12">
+        <div className="max-w-5xl mx-auto px-4">
+          <SectionTitle>Contact Details</SectionTitle>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {details.map(({ Icon, label, main, sub, href }) => {
+              const body = (
+                <>
+                  <span className="w-16 h-16 rounded-full bg-violet-50 flex items-center justify-center mb-3">
+                    <Icon className="w-8 h-8 text-violet-600" />
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-ink-300">{label}</span>
+                  <span className="font-display font-bold text-ink-900 text-sm mt-1 break-all">{main}</span>
+                  <span className="text-ink-500 text-sm mt-0.5">{sub}</span>
+                </>
+              );
+              const cls = "flex flex-col items-center text-center rounded-2xl border border-violet-100 bg-white p-6 shadow-card";
+              return href ? (
+                <a key={label} href={href} className={`${cls} hover:-translate-y-0.5 transition-transform`}>{body}</a>
+              ) : (
+                <div key={label} className={cls}>{body}</div>
+              );
+            })}
           </div>
         </div>
       </section>
+
+      <div className="pt-6"><PestStrip /></div>
+      <GoodbyeBanner />
     </>
   );
 }

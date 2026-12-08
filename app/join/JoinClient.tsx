@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Upload, ShieldCheck, Users, Wrench, Heart, Phone, ArrowLeft } from "lucide-react";
+import { BrandLogo, PageHero } from "@/components/brand";
 
 const ROLES = ["Pest Technician", "Pest Inspector", "Apprentice Technician", "Office & Customer Support"];
 const EXPERIENCE = ["No experience", "Under 1 year", "1–3 years", "3–5 years", "5+ years"];
@@ -19,7 +19,7 @@ const perks = [
 ];
 
 const input =
-  "w-full bg-white border-2 border-ink-900 rounded-xl px-4 py-3 text-base text-ink-900 placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-accent-500";
+  "w-full bg-white border border-violet-100 rounded-xl px-4 py-3 text-base text-ink-900 placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-accent-500";
 const label = "block text-sm font-semibold text-ink-900 mb-1.5";
 
 function Field({ id, title, required, children }: { id: string; title: string; required?: boolean; children: React.ReactNode }) {
@@ -57,10 +57,10 @@ export default function JoinClient() {
   return (
     <div className="min-h-screen bg-[#FBFDF4]">
       {/* Simple standalone header */}
-      <header className="bg-white border-b-4 border-violet-400">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <header className="header-sky fixed top-0 inset-x-0 z-40">
+        <div className="max-w-5xl mx-auto px-4 h-[68px] md:h-[76px] flex items-center justify-between">
           <Link href="/join" aria-label="Hire a Pestie — careers">
-            <Image src="/logo.png" alt="Hire a Pestie" width={140} height={55} priority className="h-11 w-auto" />
+            <BrandLogo />
           </Link>
           <Link href="/" className="flex items-center gap-1.5 text-sm font-semibold text-ink-700 hover:text-violet-700">
             <ArrowLeft className="w-4 h-4" /> Back to website
@@ -68,27 +68,21 @@ export default function JoinClient() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="bg-dots border-b-4 border-ink-900">
-        <div className="max-w-5xl mx-auto px-4 py-12 md:py-16 text-center">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest text-violet-700 bg-white border-2 border-ink-900 rounded-full px-4 py-1.5 shadow-[3px_3px_0_0_#1E2328] mb-5">
-            We&apos;re hiring
-          </span>
-          <h1 className="font-display font-bold text-4xl md:text-6xl text-ink-900 leading-tight mb-4">
-            Become a <span className="mark-orange text-violet-700">Pestie!</span>
-          </h1>
-          <p className="text-ink-500 text-base md:text-lg max-w-2xl mx-auto">
-            Join the Hire a Pestie crew and help keep homes and businesses across Melbourne, Geelong, Bendigo and Ballarat pest-free. Fill in the form below and we&apos;ll be in touch.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="We're hiring"
+        title="Become a"
+        accent="Pestie!"
+        text="Join the Hire a Pestie crew and help keep homes and businesses across Melbourne, Geelong, Bendigo and Ballarat pest-free. Fill in the form below and we'll be in touch."
+        image="/hero.jpeg"
+        actions={false}
+      />
 
       <main className="max-w-5xl mx-auto px-4 py-10 md:py-14">
         {/* Perks */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
           {perks.map(({ Icon, title, text }) => (
-            <div key={title} className="bg-white border-2 border-ink-900 rounded-2xl p-4 shadow-card">
-              <span className="w-10 h-10 rounded-xl bg-violet-100 border-2 border-ink-900 flex items-center justify-center mb-3">
+            <div key={title} className="bg-white border border-violet-100 rounded-2xl p-4 shadow-card">
+              <span className="w-10 h-10 rounded-xl bg-violet-100 border border-violet-100 flex items-center justify-center mb-3">
                 <Icon className="w-5 h-5 text-violet-700" />
               </span>
               <p className="font-display font-bold text-ink-900 text-sm leading-snug">{title}</p>
@@ -98,7 +92,7 @@ export default function JoinClient() {
         </div>
 
         {status === "done" ? (
-          <div className="max-w-xl mx-auto bg-white border-2 border-ink-900 rounded-3xl shadow-card-lg p-8 text-center" role="status">
+          <div className="max-w-xl mx-auto bg-white border border-violet-100 rounded-3xl shadow-card-lg p-8 text-center" role="status">
             <CheckCircle2 className="w-14 h-14 mx-auto text-violet-600 mb-4" />
             <h2 className="font-display font-bold text-3xl text-ink-900 mb-2">Application sent!</h2>
             <p className="text-ink-500 mb-6">
@@ -109,7 +103,7 @@ export default function JoinClient() {
             </Link>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="max-w-3xl mx-auto bg-white border-2 border-ink-900 rounded-3xl shadow-card-lg p-5 sm:p-8 space-y-8">
+          <form onSubmit={onSubmit} className="max-w-3xl mx-auto bg-white border border-violet-100 rounded-3xl shadow-card-lg p-5 sm:p-8 space-y-8">
             {/* Honeypot — hidden from people, bots fill it in */}
             <div className="hidden" aria-hidden>
               <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
@@ -189,7 +183,7 @@ export default function JoinClient() {
                   <span className={label}>Do you hold a driver&apos;s licence?</span>
                   <div className="flex gap-3">
                     {[["yes", "Yes"], ["no", "No"]].map(([v, t], i) => (
-                      <label key={v} className="flex-1 flex items-center justify-center gap-2 border-2 border-ink-900 rounded-xl py-3 cursor-pointer font-semibold text-sm has-[:checked]:bg-violet-100">
+                      <label key={v} className="flex-1 flex items-center justify-center gap-2 border border-violet-100 rounded-xl py-3 cursor-pointer font-semibold text-sm has-[:checked]:bg-violet-100">
                         <input type="radio" name="driversLicence" value={v} defaultChecked={i === 0} className="accent-[#5A8F1C]" /> {t}
                       </label>
                     ))}
