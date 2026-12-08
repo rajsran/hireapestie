@@ -10,20 +10,17 @@ import QuoteChat from "@/components/QuoteChat";
 const PHONE_HREF = "tel:0448163783";
 const PHONE_TEXT = "0448 163 783";
 
-/** Mascot badge + two-tone wordmark. */
+/** The company logo (white background removed so it sits on the see-through header). */
 export function BrandLogo() {
   return (
-    <span className="flex items-center gap-2 sm:gap-3 min-w-0">
-      <Image src="/mascot-badge.png" alt="" width={72} height={72} className="h-[54px] w-[54px] md:h-16 md:w-16 object-contain shrink-0" priority />
-      <span className="leading-none min-w-0">
-        <span className="block font-display font-extrabold text-[1.3rem] min-[400px]:text-[1.55rem] md:text-[1.75rem] text-ink-900 whitespace-nowrap">
-          Hire-a-<span className="text-violet-600">Pestie</span>
-        </span>
-        <span className="block mt-1 text-[9px] min-[400px]:text-[10.5px] md:text-xs font-medium tracking-[0.06em] text-ink-900 uppercase whitespace-nowrap">
-          Pest Control Specialists
-        </span>
-      </span>
-    </span>
+    <Image
+      src="/logo-header.png"
+      alt="Hire-a-Pestie"
+      width={999}
+      height={391}
+      priority
+      className="h-12 min-[400px]:h-[56px] md:h-16 w-auto object-contain"
+    />
   );
 }
 
