@@ -69,6 +69,26 @@ function formatDate(iso: string) {
   });
 }
 
+function to12Hour(hhmm: string) {
+  if (!hhmm) return "";
+  const [hStr, mStr] = hhmm.split(":");
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return "";
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${period}`;
+}
+
+function to24Hour(display: string) {
+  if (!display) return "";
+  const m = display.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!m) return "";
+  let h = Number(m[1]) % 12;
+  if (m[3].toUpperCase() === "PM") h += 12;
+  return `${String(h).padStart(2, "0")}:${m[2]}`;
+}
+
 
 function LeadCard({ lead, onDelete, onQuoteSent }: {
   lead: Lead;
@@ -385,16 +405,15 @@ function LeadCard({ lead, onDelete, onQuoteSent }: {
                       onChange={e => setBookingDate(e.target.value)}
                       className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
                     />
-                    <select
-                      value={bookingTime}
-                      onChange={e => setBookingTime(e.target.value)}
+                    <input
+                      type="time"
+                      value={to24Hour(bookingTime)}
+                      min="06:00"
+                      max="20:00"
+                      step={900}
+                      onChange={e => setBookingTime(to12Hour(e.target.value))}
                       className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
-                    >
-                      <option value="">Select time</option>
-                      {["9:00 AM","10:00 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM"].map(t => (
-                        <option key={t} value={t}>{t}</option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 </div>
 
@@ -523,16 +542,15 @@ function ConvertJobModal({ lead, onClose, onCreated }: {
 
         <div className="flex flex-col gap-1">
           <label className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Time <span className="normal-case text-gray-300">(optional)</span></label>
-          <select
-            value={scheduledTime}
-            onChange={e => setScheduledTime(e.target.value)}
+          <input
+            type="time"
+            value={to24Hour(scheduledTime)}
+            min="06:00"
+            max="20:00"
+            step={900}
+            onChange={e => setScheduledTime(to12Hour(e.target.value))}
             className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white"
-          >
-            <option value="">Select time</option>
-            {["9:00 AM","10:00 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM"].map(t => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
+          />
         </div>
 
         <div className="flex flex-col gap-1">
