@@ -609,21 +609,21 @@ export default function QuoteChat({ isOpen, onClose, initialState, embedded = fa
                     Land size
                     {stepTouched && !st.landSize && <span className="text-red-500 ml-1">· Required</span>}
                   </p>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="grid grid-cols-3 gap-2">
                     {CONFIG.landOptions.map(lo => {
                       const sel = st.landSize === lo.id;
                       return (
                         <button
                           key={lo.id}
                           onClick={() => up({ landSize: lo.id })}
-                          className={`flex items-center justify-between px-4 py-3 rounded-xl border-2 text-sm transition-all active:scale-[0.98] ${
+                          className={`flex flex-col items-center justify-center gap-0.5 px-2 py-3 rounded-xl border-2 text-sm transition-all active:scale-[0.98] ${
                             sel
                               ? "bg-lime-600 border-lime-600 text-white"
                               : "bg-white border-gray-200 text-ink-900 hover:border-lime-400"
                           }`}
                         >
-                          <span className="font-semibold">{lo.label}</span>
-                          <span className={`text-xs font-medium ${sel ? "text-lime-100" : "text-ink-300"}`}>
+                          <span className="font-semibold text-[13px] leading-tight text-center">{lo.label}</span>
+                          <span className={`text-[10px] font-medium ${sel ? "text-lime-100" : "text-ink-300"}`}>
                             {lo.custom ? "Custom" : "Included"}
                           </span>
                         </button>
