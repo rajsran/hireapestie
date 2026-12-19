@@ -517,13 +517,13 @@ export default function QuoteChat({ isOpen, onClose, initialState, embedded = fa
                         up({ customerType: ct.id });
                         go(nextStep({ ...st, customerType: ct.id, step: 2 }));
                       }}
-                      className={`flex flex-col items-center gap-2 py-6 rounded-2xl border-2 text-center transition-all active:scale-[0.98] ${
+                      className={`flex flex-col items-center gap-1.5 py-4 rounded-2xl border-2 text-center transition-all active:scale-[0.98] ${
                         st.customerType === ct.id
                           ? "bg-lime-50 border-lime-500"
                           : "bg-white border-gray-200 hover:border-lime-300"
                       }`}
                     >
-                      <span className="text-4xl">{ct.emoji}</span>
+                      <span className="text-2xl">{ct.emoji}</span>
                       <span className="font-bold text-sm text-ink-900">{ct.label}</span>
                       <span className="text-[11px] text-ink-400 px-2 leading-tight">{ct.sub}</span>
                     </button>
