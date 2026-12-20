@@ -394,27 +394,27 @@ export default function QuoteChat({ isOpen, onClose, initialState, embedded = fa
 
           {/* ── Header ── */}
           {showHeader && (
-            <div className="bg-ink-900 px-5 pt-4 pb-3 shrink-0">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-ink-900 px-4 pt-2 pb-2 shrink-0">
+              <div className="flex items-center justify-between mb-1.5">
                 <button
                   onClick={() => go(prevStep(st))}
                   aria-label="Go back"
-                  className={`w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors ${st.step === 1 || (embedded && st.step === initial.step) ? "invisible pointer-events-none" : ""}`}
+                  className={`w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors ${st.step === 1 || (embedded && st.step === initial.step) ? "invisible pointer-events-none" : ""}`}
                 >
                   <ChevronLeft className="w-4 h-4 text-white" />
                 </button>
-                <span className="text-white/60 text-xs font-semibold tracking-wide">Step {displayStep} of {totalSteps}</span>
+                <span className="text-white/60 text-[11px] font-semibold tracking-wide">Step {displayStep} of {totalSteps}</span>
                 {embedded ? (
-                  <span className="w-8 h-8" aria-hidden="true" />
+                  <span className="w-7 h-7" aria-hidden="true" />
                 ) : (
                   <button onClick={onClose} aria-label="Close" className="text-white/50 hover:text-white p-1 transition-colors">
                     <X className="w-5 h-5" />
                   </button>
                 )}
               </div>
-              <div className="w-full bg-white/10 rounded-full h-1.5">
+              <div className="w-full bg-white/10 rounded-full h-1">
                 <div
-                  className="bg-lime-400 h-1.5 rounded-full transition-all duration-500 ease-out"
+                  className="bg-lime-400 h-1 rounded-full transition-all duration-500 ease-out"
                   style={{ width: `${(displayStep / totalSteps) * 100}%` }}
                 />
               </div>
