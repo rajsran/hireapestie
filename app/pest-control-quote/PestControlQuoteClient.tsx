@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Phone, ShieldCheck, Leaf, Clock, Star, CheckCircle2 } from "lucide-react";
 import QuoteChat from "@/components/QuoteChat";
 
@@ -20,30 +21,35 @@ const benefits = [
 ];
 
 export default function PestControlQuoteClient() {
+  const [currentStep, setCurrentStep] = useState(2);
+  const hideHero = currentStep === 4;
   return (
     <div className="bg-gradient-to-b from-ink-900 via-ink-900 to-lime-950">
       {/* Hero: form is the focal point */}
-      <div className="px-4 pt-8 sm:pt-12 pb-10">
-        <div className="max-w-xl mx-auto text-center text-white">
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-3 py-1 text-xs font-semibold text-lime-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse" />
-            Free instant quote — no obligation
+      <div className={hideHero ? "px-4 pt-3 pb-10" : "px-4 pt-8 sm:pt-12 pb-10"}>
+        {!hideHero && (
+          <div className="max-w-xl mx-auto text-center text-white">
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-3 py-1 text-xs font-semibold text-lime-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse" />
+              Free instant quote — no obligation
+            </div>
+            <h1 className="font-display font-black text-3xl sm:text-4xl mt-4 leading-[1.1]">
+              General <span className="text-lime-400">Pest Control</span>
+            </h1>
+            <p className="text-white/70 text-sm sm:text-base mt-3 max-w-md mx-auto">
+              Get your price in under 60 seconds. Start below 👇
+            </p>
           </div>
-          <h1 className="font-display font-black text-3xl sm:text-4xl mt-4 leading-[1.1]">
-            General <span className="text-lime-400">Pest Control</span>
-          </h1>
-          <p className="text-white/70 text-sm sm:text-base mt-3 max-w-md mx-auto">
-            Get your price in under 60 seconds. Start below 👇
-          </p>
-        </div>
+        )}
 
         {/* The form */}
-        <div className="mt-6 sm:mt-8">
+        <div className={hideHero ? "" : "mt-6 sm:mt-8"}>
           <QuoteChat
             isOpen
             onClose={() => { /* no-op in embedded mode */ }}
             embedded
             initialState={{ step: 2, serviceId: "general-pest" }}
+            onStepChange={setCurrentStep}
           />
         </div>
 

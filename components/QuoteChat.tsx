@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { X, ChevronLeft, CheckCircle2, Loader2, Phone, Camera } from "lucide-react";
 
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
@@ -99,6 +99,7 @@ export interface QuoteChatProps {
   onClose: () => void;
   initialState?: Partial<St>;
   embedded?: boolean;
+  onStepChange?: (step: number) => void;
 }
 
 // ─── Pricing helpers ──────────────────────────────────────────────────────────
@@ -187,7 +188,7 @@ function getDisplayStep(st: St, startStep = 1): { display: number; total: number
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function QuoteChat({ isOpen, onClose, initialState, embedded = false }: QuoteChatProps) {
+export default function QuoteChat({ isOpen, onClose, initialState, embedded = false, onStepChange }: QuoteChatProps) {
   const initial = useMemo<St>(() => ({ ...INIT, ...(initialState ?? {}) }), [initialState]);
   const [st, setSt]             = useState<St>(initial);
   const [errs, setErrs]         = useState({ name: false, email: false, phone: false, suburb: false });
@@ -270,6 +271,8 @@ export default function QuoteChat({ isOpen, onClose, initialState, embedded = fa
   };
 
   const removePhoto = (id: string) => setPhotoEntries(prev => prev.filter(p => p.id !== id));
+
+  useEffect(() => { onStepChange?.(st.step); }, [st.step, onStepChange]);
 
   if (!embedded && !isOpen) return null;
 
