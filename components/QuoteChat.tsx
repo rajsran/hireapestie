@@ -387,7 +387,7 @@ export default function QuoteChat({ isOpen, onClose, initialState, embedded = fa
         <div
           className={
             embedded
-              ? "relative bg-white rounded-3xl h-[640px] sm:h-[700px] shadow-xl border border-gray-100 flex flex-col overflow-hidden"
+              ? "relative bg-white rounded-3xl min-h-[420px] max-h-[640px] sm:max-h-[700px] shadow-xl border border-gray-100 flex flex-col overflow-hidden"
               : "relative bg-white h-full md:rounded-3xl md:h-[700px] shadow-2xl flex flex-col overflow-hidden"
           }
         >

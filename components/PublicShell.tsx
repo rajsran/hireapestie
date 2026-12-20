@@ -9,6 +9,7 @@ import { FloatingCall, FooterWave } from "./brand";
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/join");
+  const hideFloatingCall = pathname.startsWith("/pest-control-quote");
 
   if (isAdmin) return <>{children}<ScrollReveal /></>;
 
@@ -18,7 +19,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       <main>{children}</main>
       <FooterWave />
       <Footer />
-      <FloatingCall />
+      {!hideFloatingCall && <FloatingCall />}
       <ScrollReveal />
     </>
   );
